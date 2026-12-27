@@ -4,7 +4,7 @@ import { csvDocument } from "./csv";
 export type StockStatus = "Habis" | "Menipis" | "Aman";
 export function stockStatus(product: Pick<Product, "stock" | "minStock">): StockStatus | null {
   if (product.stock === null) return null;
-  if (product.stock === 0) return "Habis";
+  if (product.stock <= 0) return "Habis";
   return product.stock <= (product.minStock ?? 0) ? "Menipis" : "Aman";
 }
 export function isLowStock(product: Pick<Product, "stock" | "minStock">) {

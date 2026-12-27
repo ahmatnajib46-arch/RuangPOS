@@ -52,7 +52,7 @@ Semua gambar di bawah menggunakan **data contoh**, bukan data usaha sungguhan. K
   </tr>
 </table>
 
-Juga tersedia: pengelolaan rekening dan gambar QRIS, riwayat transaksi dengan pencarian nama pembeli, pembatalan transaksi, backup/impor JSON termasuk gambar/shift/varian, data contoh 30 hari, dan instalasi PWA. Struk dan laporan shift mendukung kertas **58 mm (default), 80 mm, atau A4/normal**; pilih di Pengaturan sebelum mencetak.
+Juga tersedia: bahan baku, resep per menu, HPP per porsi, dan laba kotor; pengelolaan rekening dan gambar QRIS, riwayat transaksi dengan pencarian nama pembeli, pembatalan transaksi, backup/impor JSON termasuk gambar/shift/varian/bahan/resep, data contoh 30 hari, dan instalasi PWA. Struk dan laporan shift mendukung kertas **58 mm (default), 80 mm, atau A4/normal**; pilih di Pengaturan sebelum mencetak.
 
 <details>
 <summary><strong>Galeri tampilan — desktop & ponsel</strong></summary>
@@ -122,7 +122,10 @@ Gunakan alamat HTTPS atau localhost. Di Chrome/Edge pilih **Install aplikasi**; 
 - Hanya **satu shift terbuka**; setiap transaksi baru wajib memiliki shift. Kas seharusnya = modal awal + total penjualan Tunai bersih, tidak termasuk transaksi batal.
 - Snapshot tutup shift tidak berubah saat transaksi dibatalkan sesudahnya; detail shift memberi catatan. Statistik penjualan mengikuti pembatalan. Transaksi lama tanpa shift tetap terbaca.
 - Nama/harga varian dan rekening disalin ke transaksi, sehingga perubahan katalog/pengaturan tidak mengubah rincian transaksi lama.
-- Stok nol berstatus **Habis**. Stok positif ≤ minimum berstatus **Menipis**. Tanpa minimum, ambangnya nol; produk tanpa pelacakan stok tidak memicu peringatan. Harga modal belum tersedia, jadi laporan tidak menghitung nilai stok berdasarkan biaya.
+- Stok nol berstatus **Habis**. Stok positif ≤ minimum berstatus **Menipis**. Tanpa minimum, ambangnya nol; produk tanpa pelacakan stok tidak memicu peringatan. Laporan tidak menghitung nilai persediaan.
+- **Bahan & HPP:** catat bahan dalam satuan terkecil dan bilangan bulat, misalnya kopi Rp120.000 per 1.000 gram. HPP per porsi = jumlah (harga beli ÷ isi × takaran), dibulatkan ke Rupiah. Resep berlaku sama untuk semua varian.
+- Stok bahan berkurang saat transaksi disimpan dan kembali saat dibatalkan. Stok bahan boleh minus agar kasir tidak terhenti; Ringkasan menampilkan peringatan.
+- Laba kotor = subtotal − diskon − HPP, tanpa PPN. Resep dan HPP disalin ke transaksi, sehingga perubahan harga bahan tidak mengubah laba lama. Item tanpa HPP, termasuk transaksi lama, dihitung tanpa biaya dan diberi keterangan.
 - Struk mendukung cetak 80 mm; sesuaikan skala untuk printer 58 mm. PNG dibuat dengan canvas lokal; berbagi berkas memakai menu sistem jika didukung, selain itu diunduh. Nomor WA opsional; awalan `08` menjadi `628`.
 
 ## Self-host
@@ -162,7 +165,7 @@ Buka `http://localhost:8080`. Image menggunakan build Node dan Nginx dengan SPA 
 - **Penyimpanan permanen:** setelah PIN dibuka, RuangPOS meminta izin penyimpanan permanen jika browser mendukungnya. Lihat status dan pemakaian/kuota di Pengaturan → Penyimpanan. Izin dapat ditolak; instal sebagai PWA atau gunakan rutin untuk membantu browser memberikannya. Ini tidak melindungi dari penghapusan data browser secara manual.
 - **Pengingat backup:** Ringkasan mengingatkan setelah ada transaksi jika belum pernah backup atau backup terakhir lebih dari 3 hari; pengingat bisa ditutup sampai besok. Setelah tutup shift juga tersedia tombol backup. Waktu backup terakhir hanya disimpan lokal, tidak disertakan dalam cadangan. Tetap simpan berkas JSON di tempat aman.
 
-- **IndexedDB lokal:** produk, gambar, transaksi, shift, dan pengaturan tersimpan di browser/perangkat itu. Setiap browser dan origin memiliki data terpisah; belum ada sinkronisasi cloud.
+- **IndexedDB lokal:** produk, bahan, gambar, transaksi, shift, dan pengaturan tersimpan di browser/perangkat itu. Setiap browser dan origin memiliki data terpisah; belum ada sinkronisasi cloud.
 - **PIN bukan enkripsi:** disimpan sebagai hash SHA-256 dengan salt acak, tetapi hanya mengunci antarmuka. Orang yang menguasai perangkat atau devtools dapat mengakses data lokal. Reload/tab baru meminta PIN lagi.
 - **Backup rutin:** ekspor JSON melalui Pengaturan, simpan di lokasi aman. Menghapus data browser, mode privat, atau kehilangan perangkat dapat menghilangkan data usaha. Impor mengganti data usaha setelah konfirmasi, tetapi tidak mengganti PIN perangkat; hash PIN tidak diekspor.
 - **Lupa PIN:** reset hanya dengan menghapus seluruh data setelah mengetik `HAPUS`. Amankan cadangan sebelum masalah terjadi.

@@ -56,6 +56,13 @@ export function Dashboard() {
           />
         ))}
       </div>
+      <section className="panel gross-profit" aria-labelledby="profit-title">
+        <h2 id="profit-title">Laba kotor</h2>
+        <p className="receipt-row"><span>Penjualan setelah diskon, tanpa PPN</span><b>{rupiah(s.grossProfit + s.cost)}</b></p>
+        <p className="receipt-row"><span>HPP</span><b>{rupiah(s.cost)}</b></p>
+        <p className="receipt-row"><span>Laba kotor</span><b>{rupiah(s.grossProfit)}</b></p>
+        {s.uncosted > 0 && <p className="notice">{s.uncosted} item tanpa HPP; laba sebenarnya lebih kecil. Lengkapi resep di halaman Produk.</p>}
+      </section>
       {products.length === 0 && sales.length === 0 ? (
         <Empty />
       ) : (

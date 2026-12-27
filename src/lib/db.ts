@@ -13,6 +13,7 @@ import {
 } from "./logic";
 import { createPin, verifyPin, cooldownSeconds, nextPinAttempt, emptyAttempts } from "./pin";
 import { summarizeShift, wholeRupiah, type Shift } from "./shifts";
+import { ingredientUsage, portionCost, type Ingredient } from "./ingredients";
 import { optionLine } from "./options";
 export const defaults: Settings = {
   name: "Ruang Kopi",
@@ -29,6 +30,7 @@ const db = new Dexie("ruangpos") as Dexie & {
   sales: EntityTable<Sale, "id">;
   settings: EntityTable<Settings & { id: string }, "id">;
   shifts: EntityTable<Shift, "id">;
+  ingredients: EntityTable<Ingredient, "id">;
 };
 db.version(1).stores({
   products: "id, category, active",
@@ -80,6 +82,7 @@ db.version(6).stores({
 }).upgrade(tx => tx.table("products").toCollection().modify(product => {
   product.minStock ??= 0;
 }));
+db.version(7).stores({ ingredients: "id" });
 export async function openShift(openingCash: number, cashierName: string) {
   wholeRupiah(openingCash);
   if (cashierName.trim().length > 60) throw new Error("Nama kasir maksimal 60 karakter.");
@@ -136,6 +139,7 @@ export async function getBackup(): Promise<Backup> {
     categories: await db.categories.toArray(),
     sales: await db.sales.toArray(),
     shifts: await db.shifts.toArray(),
+    ingredients: await db.ingredients.toArray(),
     settings: (await db.settings.get("store")) ?? defaults,
   }));
   return {
@@ -168,6 +172,7 @@ export async function replaceData(b: Backup) {
     await db.categories.bulkPut(b.categories);
     await db.sales.bulkPut(b.sales);
     await db.shifts.bulkPut(b.shifts ?? []);
+    await db.ingredients.bulkPut(b.ingredients ?? []);
     const { qris, ...settings } = withoutBackupMetadata(b.settings);
     await db.settings.put({
       ...migrateSettings(settings),
@@ -179,11 +184,16 @@ export async function replaceData(b: Backup) {
     });
   });
 }
+async function changeIngredients(items: Sale["items"], direction: 1 | -1) {
+  for (const [id, qty] of ingredientUsage(items))
+    await db.ingredients.where("id").equals(id).modify(i => { i.stock += direction * qty; });
+}
 export async function saveSale(sale: Sale) {
-  await db.transaction("rw", db.products, db.sales, db.shifts, async () => {
+  await db.transaction("rw", db.products, db.sales, db.shifts, db.ingredients, async () => {
     const shift = sale.shiftId ? await db.shifts.get(sale.shiftId) : undefined;
     if (!shift || shift.status !== "open") throw new Error("Buka shift sebelum menyimpan transaksi.");
-    const items = [];
+    const ingredients = await db.ingredients.toArray();
+    const items: Sale["items"] = [];
     for (const i of sale.items) {
       const p = await db.products.get(i.productId);
       if (!p || !p.active) throw new Error("Produk tidak tersedia.");
@@ -191,13 +201,14 @@ export async function saveSale(sale: Sale) {
         if (p.stock < i.qty) throw new Error(`Stok ${p.name} tidak cukup.`);
         await db.products.update(p.id, { stock: p.stock - i.qty });
       }
-      items.push({ ...i, stockDeducted: p.stock !== null });
+      items.push({ ...i, stockDeducted: p.stock !== null, ...(p.recipe?.length ? { recipe: p.recipe, cost: portionCost(p.recipe, ingredients) } : {}) });
     }
+    await changeIngredients(items, -1);
     await db.sales.add({ ...sale, items });
   });
 }
 export async function voidSale(id: string) {
-  await db.transaction("rw", db.products, db.sales, async () => {
+  await db.transaction("rw", db.products, db.sales, db.ingredients, async () => {
     const s = await db.sales.get(id);
     if (!s || s.voided) return;
     for (const i of s.items) {
@@ -205,6 +216,7 @@ export async function voidSale(id: string) {
       if (p && i.stockDeducted && p.stock !== null)
         await db.products.update(p.id, { stock: stockAfterVoid(p.stock, i) });
     }
+    await changeIngredients(s.items, 1);
     await db.sales.update(id, { voided: true });
   });
 }

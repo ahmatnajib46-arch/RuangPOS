@@ -2000,6 +2000,7 @@ label textarea {
 .backup-reminder { margin-bottom: 24px; border-color: var(--accent); }
 .backup-export .error, .backup-export .notice { margin: 8px 0 0; max-width: 320px; }
 .stock-report, .stock-warning { margin-top: 24px; }
+.gross-profit { margin-bottom: 24px; }
 .stock-filters { margin-bottom: 14px; }
 .stock-warning ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; max-height: 300px; overflow: auto; }
 .stock-warning li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }

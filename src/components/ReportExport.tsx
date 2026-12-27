@@ -159,6 +159,8 @@ function PrintReport({
               ["Item terjual", t.quantity],
               ["Diskon", rupiah(t.discount)],
               ["PPN", rupiah(t.tax)],
+              ["HPP", rupiah(t.cost)],
+              ["Laba kotor", rupiah(t.grossProfit)],
             ].map(([label, value]) => (
               <tr key={label}>
                 <th>{label}</th>
@@ -167,6 +169,7 @@ function PrintReport({
             ))}
           </tbody>
         </table>
+        <small>Laba kotor = subtotal − diskon − HPP, tanpa PPN.{t.uncosted > 0 && ` ${t.uncosted} item tanpa HPP; laba sebenarnya lebih kecil.`}</small>
         <h2>Pembayaran</h2>
         <table>
           <thead>
