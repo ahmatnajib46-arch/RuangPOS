@@ -8,6 +8,7 @@ async function loadData() {
     categories: await db.categories.toArray(),
     sales: await db.sales.orderBy("date").reverse().toArray(),
     shifts: await db.shifts.orderBy("openedAt").reverse().toArray(),
+    ingredients: await db.ingredients.toArray(),
     settings: (await db.settings.get("store")) ?? defaults,
   }));
 }

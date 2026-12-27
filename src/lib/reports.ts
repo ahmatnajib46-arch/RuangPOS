@@ -1,5 +1,6 @@
 import { day, type Sale } from "./logic";
 import { optionText } from "./options";
+import { profit } from "./ingredients";
 import { csvDocument } from "./csv";
 
 export type ReportPeriod = "harian" | "mingguan" | "bulanan";
@@ -85,6 +86,7 @@ export function aggregateReport(
         .reduce((n, i) => n + i.qty, 0),
       discount: transactions.reduce((n, s) => n + s.discount, 0),
       tax: transactions.reduce((n, s) => n + s.tax, 0),
+      ...profit(transactions),
     },
     payments: ["Tunai", "QRIS", "Transfer"].map((method) => {
       const rows = transactions.filter((s) => s.method === method);
@@ -120,6 +122,9 @@ export function reportCSV(report: SalesReport, storeName: string) {
     ["Item terjual", t.quantity],
     ["Diskon (Rp)", t.discount],
     ["PPN (Rp)", t.tax],
+    ["HPP (Rp)", t.cost],
+    ["Laba kotor (Rp)", t.grossProfit],
+    ["Item tanpa HPP", t.uncosted],
     [],
     ["Pembayaran", "Transaksi", "Pendapatan (Rp)"],
     ...report.payments.map((p) => [p.method, p.count, p.revenue]),

@@ -86,7 +86,7 @@ export function Transaksi() {
                           onClick={() => {
                             if (
                               confirm(
-                                "Batalkan transaksi? Stok akan dikembalikan.",
+                                "Batalkan transaksi? Stok produk dan bahan akan dikembalikan.",
                               )
                             )
                               void voidSale(s.id);

@@ -59,6 +59,9 @@ it("aggregates non-voided sales, discounts, tax, payment methods and gross produ
     quantity: 4,
     discount: 200,
     tax: 418,
+    cost: 0,
+    grossProfit: 3800,
+    uncosted: 4,
   });
   expect(report.days).toHaveLength(7);
   expect(report.days.find((d) => d.date === "2026-11-21")).toMatchObject({
@@ -91,6 +94,9 @@ it("handles empty periods with zero totals and complete daily rows", () => {
     quantity: 0,
     discount: 0,
     tax: 0,
+    cost: 0,
+    grossProfit: 0,
+    uncosted: 0,
   });
   expect(report.days).toHaveLength(30);
   expect(report.products).toEqual([]);
