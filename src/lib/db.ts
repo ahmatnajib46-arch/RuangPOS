@@ -199,7 +199,9 @@ export async function saveSale(sale: Sale) {
     await db.sales.add({ ...sale, items });
   });
 }
-export async function voidSale(id: string) {
+export async function voidSale(id: string, reason: string) {
+  const voidReason = reason.trim();
+  if (!voidReason || voidReason.length > 200) throw new Error("Alasan pembatalan wajib diisi (maksimal 200 karakter).");
   await db.transaction("rw", db.products, db.sales, async () => {
     const s = await db.sales.get(id);
     if (!s || s.voided) return;
@@ -208,7 +210,7 @@ export async function voidSale(id: string) {
       if (p && i.stockDeducted && p.stock !== null)
         await db.products.update(p.id, { stock: stockAfterVoid(p.stock, i) });
     }
-    await db.sales.update(id, { voided: true });
+    await db.sales.update(id, { voided: true, voidReason, voidedAt: new Date().toISOString() });
   });
 }
 export async function seed() {

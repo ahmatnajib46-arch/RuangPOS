@@ -14,10 +14,11 @@ export function normalizePhone(input: string) {
 export function receiptText(sale: Sale, settings: Settings) {
   const lines = [settings.name, ...[settings.address, settings.phone].filter(Boolean), "", `STRUK #${sale.id.slice(0, 8).toUpperCase()}`, new Date(sale.date).toLocaleString("id-ID")];
   if (sale.voided) lines.push("DIBATALKAN");
-  lines.push(`Pembeli: ${sale.customerName ?? "—"}`, "------------------------------");
+  lines.push(`Pembeli: ${sale.customerName ?? "—"}`, ...(sale.tableNumber ? [`Meja: ${sale.tableNumber}`] : []), "------------------------------");
   for (const item of sale.items) {
     lines.push(`${item.qty}× ${item.name} @ ${rupiah(item.price)} = ${rupiah(item.price * item.qty)}`);
     if (item.selectedOptions?.length) lines.push(`  ${optionText(item)}`);
+    if (item.note) lines.push(`  Catatan: ${item.note}`);
   }
   lines.push("------------------------------", `Subtotal: ${rupiah(sale.subtotal)}`, `Diskon: ${rupiah(sale.discount)}`, `${sale.taxEnabled === undefined ? "Pajak" : `PPN ${PPN_RATE}%`}: ${rupiah(sale.tax)}`, `TOTAL: ${rupiah(sale.total)}`, `Pembayaran: ${sale.method}`, `Dibayar: ${rupiah(sale.cash)}`, `Kembalian: ${rupiah(Math.max(0, sale.cash - sale.total))}`);
   if (sale.bankAccount) lines.push(`Bank: ${sale.bankAccount.bankName}`, `Rekening: ${sale.bankAccount.accountNumber}`, `a.n. ${sale.bankAccount.accountHolder}`);

@@ -1,7 +1,8 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
+import { addCartLine } from "./options";
 import { db, attemptUnlock, closeShift, getBackup, openShift, replaceData, resetAllData, saveSale, seed, setupPin, voidSale } from "./db";
-import type { Line, Product, Sale } from "./logic";
+import { validateBackup, type Line, type Product, type Sale } from "./logic";
 
 const product = (id: string, stock: number | null): Omit<Product, "photo"> => ({
   id, name: `Produk ${id}`, category: "kopi", price: 10000, stock, emoji: "☕", active: true,
@@ -29,8 +30,8 @@ describe("saveSale and voidSale", () => {
     expect(await stock("c")).toBeNull();
     expect((await db.sales.get("s1"))?.items.map(i => i.stockDeducted)).toEqual([true, false]);
 
-    await Promise.all([voidSale("s1"), voidSale("s1")]);
-    await voidSale("s1");
+    await Promise.all([voidSale("s1", "salah input"), voidSale("s1", "salah input")]);
+    await voidSale("s1", "salah input");
     expect(await stock("a")).toBe(5);
     expect(await stock("c")).toBeNull();
     expect((await db.sales.get("s1"))?.voided).toBe(true);
@@ -67,7 +68,7 @@ describe("closeShift", () => {
     const shift = await openShift(50000, "Ani");
     await saveSale(sale("s1", shift.id, [line("a", 2)]));
     await saveSale(sale("s2", shift.id, [line("a", 1)]));
-    await voidSale("s2");
+    await voidSale("s2", "salah input");
     await closeShift(shift.id, 69000, " selisih ");
 
     const closed = await db.shifts.get(shift.id);
@@ -119,4 +120,23 @@ describe("replaceData, getBackup and seed", () => {
     await expect(seed()).rejects.toThrow("transaksi");
     expect(await getBackup()).toEqual(before);
   });
+});
+
+describe("catatan pesanan", () => {
+  it("requires a void reason and keeps table, note and reason through a backup", async () => {
+    const shift = await openShift(0, "Ani");
+    await saveSale({ ...sale("s1", shift.id, [{ ...line("a", 1), note: "tanpa es" }]), tableNumber: "7" });
+    await expect(voidSale("s1", "   ")).rejects.toThrow("Alasan");
+    expect(await stock("a")).toBe(4);
+    await voidSale("s1", " salah pesan ");
+    const backup = validateBackup(await getBackup());
+    expect(backup.sales[0]).toMatchObject({ tableNumber: "7", voidReason: "salah pesan", items: [{ note: "tanpa es" }] });
+    expect(() => validateBackup({ ...backup, sales: [{ ...backup.sales[0], tableNumber: 7 }] })).toThrow("Transaksi");
+  });
+});
+
+it("keeps different notes on separate cart rows and never doubles identical rows", () => {
+  const noted = { ...line("a", 1), note: "tanpa es" };
+  expect(addCartLine([noted], line("a", 1), null)).toHaveLength(2);
+  expect(addCartLine([noted, noted], noted, null).map(i => i.qty)).toEqual([2, 1]);
 });

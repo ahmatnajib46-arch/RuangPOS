@@ -70,13 +70,14 @@ export function Transaksi() {
                   <td>
                     {s.items.map((i) => `${i.qty}× ${i.name}${i.selectedOptions?.length ? ` (${optionText(i)})` : ""}`).join(", ")}
                   </td>
-                  <td>{s.customerName ?? "—"}</td>
+                  <td>{s.customerName ?? "—"}{s.tableNumber && <small>Meja {s.tableNumber}</small>}</td>
                   <td>{s.method}</td>
                   <td>{rupiah(s.total)}</td>
                   <td>
                     <span className={"status " + (s.voided ? "muted" : "")}>
                       {s.voided ? "Dibatalkan" : "Selesai"}
                     </span>
+                    {s.voidReason && <small>{s.voidReason}</small>}
                   </td>
                   <td>
                     <div className="actions">
@@ -85,12 +86,8 @@ export function Transaksi() {
                         <button
                           className="danger-text"
                           onClick={() => {
-                            if (
-                              confirm(
-                                "Batalkan transaksi? Stok akan dikembalikan.",
-                              )
-                            )
-                              void voidSale(s.id);
+                            const reason = prompt("Batalkan transaksi? Stok akan dikembalikan.\nAlasan pembatalan (wajib):");
+                            if (reason !== null) void voidSale(s.id, reason);
                           }}
                         >
                           Batalkan

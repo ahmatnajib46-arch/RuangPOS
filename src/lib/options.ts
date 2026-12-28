@@ -27,8 +27,8 @@ export function validSelections(value: unknown): value is SelectedOption[] {
     record(o) && name(o.group) && name(o.name) && Number.isSafeInteger(o.priceDelta),
   ) && new Set(value.map(o => JSON.stringify([o.group, o.name]))).size === value.length;
 }
-export function lineKey(line: Pick<Line, "productId" | "selectedOptions">) {
-  return JSON.stringify([line.productId, (line.selectedOptions ?? []).map(o => [o.group, o.name, o.priceDelta]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))]);
+export function lineKey(line: Pick<Line, "productId" | "selectedOptions" | "note">) {
+  return JSON.stringify([line.productId, (line.selectedOptions ?? []).map(o => [o.group, o.name, o.priceDelta]).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))), ...(line.note ? [line.note] : [])]);
 }
 export function optionText(line: Pick<Line, "selectedOptions">) {
   return (line.selectedOptions ?? []).map(o => `${o.group}: ${o.name}${o.priceDelta === 0 ? "" : ` (${o.priceDelta > 0 ? "+" : "−"}Rp${Math.abs(o.priceDelta).toLocaleString("id-ID")})`}`).join(", ");
@@ -53,7 +53,8 @@ export function addCartLine(cart: Line[], line: Line, stock: number | null) {
   const quantity = cart.filter(i => i.productId === line.productId).reduce((n, i) => n + i.qty, 0);
   if (stock !== null && quantity >= stock) throw new Error("Stok produk tidak cukup.");
   const key = lineKey(line);
-  return cart.some(i => lineKey(i) === key)
-    ? cart.map(i => lineKey(i) === key ? { ...i, qty: i.qty + 1 } : i)
+  const match = cart.findIndex(i => lineKey(i) === key);
+  return match >= 0
+    ? cart.map((i, index) => index === match ? { ...i, qty: i.qty + 1 } : i)
     : [...cart, { ...line, qty: 1 }];
 }

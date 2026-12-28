@@ -23,7 +23,7 @@ import { OptionPicker } from "../components/OptionPicker";
 import { ShiftControls } from "../components/ShiftControls";
 
 type State<T> = [T, Dispatch<SetStateAction<T>>];
-export type Draft = { cart: State<Line[]>; discount: State<number>; customerName: State<string> };
+export type Draft = { cart: State<Line[]>; discount: State<number>; customerName: State<string>; tableNumber: State<string> };
 
 export function Kasir({ draft }: { draft: Draft }) {
   const { products, categories, settings, sales, shifts } = useData();
@@ -49,6 +49,7 @@ export function Kasir({ draft }: { draft: Draft }) {
   const [method, setMethod] = useState("Tunai");
   const [cash, setCash] = useState(0);
   const [customerName, setCustomerName] = draft.customerName;
+  const [tableNumber, setTableNumber] = draft.tableNumber;
   const [selectedAccount, setSelectedAccount] = useState("");
   const accountId = settings.bankAccounts.some(a => a.id === selectedAccount)
     ? selectedAccount : settings.bankAccounts[0]?.id ?? "";
@@ -102,7 +103,8 @@ export function Kasir({ draft }: { draft: Draft }) {
         taxEnabled: settings.taxEnabled,
         id: crypto.randomUUID(),
         date: new Date().toISOString(),
-        items: cart,
+        items: cart.map(i => ({ ...i, note: i.note?.trim() || undefined })),
+        tableNumber: tableNumber.trim() || undefined,
         ...sum,
         method,
         cash: method === "Tunai" ? cash : sum.total,
@@ -114,6 +116,7 @@ export function Kasir({ draft }: { draft: Draft }) {
       setCart([]);
       setCash(0);
       setCustomerName("");
+      setTableNumber("");
       setDiscount(0);
     } catch (e) {
       setError((e as Error).message);
@@ -251,6 +254,8 @@ export function Kasir({ draft }: { draft: Draft }) {
               setCash,
               customerName,
               setCustomerName,
+              tableNumber,
+              setTableNumber,
               accountId,
               setSelectedAccount,
               error,

@@ -27,6 +27,7 @@ export interface Line {
   qty: number;
   stockDeducted?: boolean;
   selectedOptions?: SelectedOption[];
+  note?: string;
 }
 export function stockAfterVoid(stock: number | null, item: Line) {
   return stock !== null && item.stockDeducted ? stock + item.qty : stock;
@@ -46,6 +47,9 @@ export interface Sale {
   bankAccount?: BankAccount;
   taxEnabled?: boolean;
   shiftId?: string;
+  tableNumber?: string;
+  voidReason?: string;
+  voidedAt?: string;
 }
 export interface BankAccount {
   id: string;
@@ -154,6 +158,8 @@ export function series(sales: Sale[], end: string, length: number) {
 }
 const obj = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object";
+const optionalText = (v: unknown, max: number) =>
+  v === undefined || (typeof v === "string" && v.length <= max);
 const money = (v: unknown): v is number =>
   Number.isSafeInteger(v) && (v as number) >= 0;
 export function validPhoto(value: unknown, allowPNG = false): value is string {
@@ -250,6 +256,9 @@ export function validateBackup(v: unknown): Backup {
           typeof t.customerName === "string" &&
           t.customerName.trim().length > 0 && t.customerName.length <= 60
         )) &&
+        optionalText(t.tableNumber, 10) &&
+        optionalText(t.voidReason, 200) &&
+        optionalText(t.voidedAt, 40) &&
         (t.bankAccount === undefined || validBankAccount(t.bankAccount)) &&
         (t.taxEnabled === undefined || typeof t.taxEnabled === "boolean") &&
         (t.shiftId === undefined || (typeof t.shiftId === "string" && t.shiftId.length > 0)) &&
@@ -264,6 +273,7 @@ export function validateBackup(v: unknown): Backup {
             typeof i.emoji === "string" &&
             money(i.price) &&
             money(i.qty) &&
+            optionalText(i.note, 100) &&
             (i.selectedOptions === undefined || validSelections(i.selectedOptions)) &&
             (i.stockDeducted === undefined ||
               typeof i.stockDeducted === "boolean") &&

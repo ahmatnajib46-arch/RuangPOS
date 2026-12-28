@@ -2091,3 +2091,5 @@ html[data-theme="dark"] .shift-difference.over { color: #8fe1b1; }
   .report-paper h2 { break-after: avoid; }
   @page summary { size: A4; margin: 14mm; }
 }
+
+.line-note { width: 100%; margin-top: 6px; font-size: 11px; }

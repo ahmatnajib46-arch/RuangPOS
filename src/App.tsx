@@ -11,6 +11,7 @@ import { Produk } from "./pages/Produk";
 import { Transaksi } from "./pages/Transaksi";
 import { Pengaturan } from "./pages/Pengaturan";
 import { storageInfo } from "./lib/storage";
+import { usePersisted } from "./hooks/usePersisted";
 import type { Line } from "./lib/logic";
 
 export default function App() {
@@ -21,12 +22,19 @@ function GuardedApp() {
   const [unlocked, setUnlocked] = useState(false);
   const hasPin = !!settings.pin;
   const draft = {
-    cart: useState<Line[]>([]),
-    discount: useState(0),
-    customerName: useState(""),
+    cart: usePersisted<Line[]>("ruangpos-cart", []),
+    discount: usePersisted("ruangpos-discount", 0),
+    customerName: usePersisted("ruangpos-customer", ""),
+    tableNumber: usePersisted("ruangpos-table", ""),
   };
   const [, setCart] = draft.cart;
-  useEffect(() => { if (!hasPin) setCart([]); }, [hasPin, setCart]);
+  const [, setDiscount] = draft.discount;
+  const [, setCustomerName] = draft.customerName;
+  const [, setTableNumber] = draft.tableNumber;
+  useEffect(() => {
+    if (hasPin) return;
+    setCart([]); setDiscount(0); setCustomerName(""); setTableNumber("");
+  }, [hasPin, setCart, setDiscount, setCustomerName, setTableNumber]);
   useEffect(() => { if (unlocked && hasPin) void storageInfo(true); }, [unlocked, hasPin]);
   const navigate = useNavigate();
   const location = useLocation();

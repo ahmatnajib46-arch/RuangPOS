@@ -12,7 +12,7 @@ import {
   type totals,
 } from "../lib/logic";
 import { shortMoney } from "../lib/format";
-import { lineKey, optionText } from "../lib/options";
+import { optionText } from "../lib/options";
 type Props = {
   cart: Line[];
   setCart: Dispatch<SetStateAction<Line[]>>;
@@ -28,6 +28,8 @@ type Props = {
   setCash: (value: number) => void;
   customerName: string;
   setCustomerName: (value: string) => void;
+  tableNumber: string;
+  setTableNumber: (value: string) => void;
   accountId: string;
   setSelectedAccount: (value: string) => void;
   error: string;
@@ -51,6 +53,8 @@ export function CartPanel({
   setCash,
   customerName,
   setCustomerName,
+  tableNumber,
+  setTableNumber,
   accountId,
   setSelectedAccount,
   error,
@@ -86,10 +90,13 @@ export function CartPanel({
       <label>Nama pembeli
         <input required maxLength={60} value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Nama pembeli" autoComplete="name" />
       </label>
+      <label>Nomor meja
+        <input maxLength={10} value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="Kosongkan jika bawa pulang" />
+      </label>
       <div className="cart-items">
         {cart.length ? (
-          cart.map((i) => (
-            <div className="cart-item" key={lineKey(i)}>
+          cart.map((i, index) => (
+            <div className="cart-item" key={index}>
               <span className="product-emoji">{i.emoji}</span>
               <div>
                 <strong>{i.name}</strong>
@@ -100,12 +107,8 @@ export function CartPanel({
                     aria-label={"Kurangi " + i.name}
                     onClick={() =>
                       setCart((c) =>
-                        c.flatMap((x) =>
-                          lineKey(x) === lineKey(i)
-                            ? x.qty > 1
-                              ? [{ ...x, qty: x.qty - 1 }]
-                              : []
-                            : [x],
+                        c.flatMap((x, n) =>
+                          n !== index ? [x] : x.qty > 1 ? [{ ...x, qty: x.qty - 1 }] : [],
                         ),
                       )
                     }
@@ -122,14 +125,22 @@ export function CartPanel({
                   <button
                     aria-label={"Hapus " + i.name}
                     onClick={() =>
-                      setCart((c) =>
-                        c.filter((x) => lineKey(x) !== lineKey(i)),
-                      )
+                      setCart((c) => c.filter((_, n) => n !== index))
                     }
                   >
                     <Trash2 size={13} />
                   </button>
                 </div>
+                <input
+                  className="line-note"
+                  aria-label={"Catatan " + i.name}
+                  placeholder="Catatan, mis. tanpa es"
+                  maxLength={100}
+                  value={i.note ?? ""}
+                  onChange={(e) =>
+                    setCart((c) => c.map((x, n) => n === index ? { ...x, note: e.target.value || undefined } : x))
+                  }
+                />
               </div>
               <b>{rupiah(i.price * i.qty)}</b>
             </div>
