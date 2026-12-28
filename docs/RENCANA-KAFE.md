@@ -10,12 +10,13 @@
 ## Tahap 1 (selesai)
 Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak pesanan bar/dapur, alasan wajib saat batal.
 
-## Tahap 2 (berikutnya): pantau dari HP
-- Server: Supabase. Data mengalir **satu arah**, tablet ke server. Penjualan tetap disimpan lokal dulu, dikirim saat online, aman bila dikirim ulang.
-- Yang dikirim: transaksi (termasuk batal dan alasannya), shift, produk.
-- Halaman pantau dengan login pemilik: omzet hari ini, menu terlaris, transaksi batal, selisih kas.
-- Wajib: Row Level Security di semua tabel; data penjualan tidak boleh bisa dibaca tanpa login. Kunci rahasia tidak boleh masuk repo.
-- Jangan kirim PIN atau gambar QRIS.
+## Tahap 2 (kode selesai, menunggu dipasang): pantau dari HP
+- Supabase `ruangpos-cafe-selasar`, data satu arah tablet ke server. Skema dan aturan akses: `supabase/migrations/`. Cara pasang: `docs/PASANG-SERVER.md`.
+- Halaman `/pantau` (login pemilik): omzet hari ini, menu terlaris, transaksi batal, selisih kas, waktu kiriman terakhir.
+- Akses dibatasi daftar `akses`; tidak ada yang bisa menghapus lewat API. PIN, QRIS, rekening, foto, dan nama pelanggan tidak dikirim.
+- Tanpa variabel `VITE_SUPABASE_*`, kasir berjalan seperti sebelumnya.
+- Belum diuji: akun asli, deploy, dan tablet fisik.
+- Branch `claude/great-euler-dvpggx` (bahan baku/HPP) belum digabung; data bahan dan resep belum ikut dikirim.
 
 ## Tahap 3
 Tarif pajak bisa diatur, dan penyempurnaan dari pengalaman kasir.

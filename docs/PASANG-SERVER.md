@@ -1,0 +1,71 @@
+# Memasang "Pantau dari HP"
+
+Alurnya satu arah: **tablet kasir → server (Supabase) → HP pemilik**. Kasir tetap jalan tanpa internet; penjualan dikirim otomatis saat online.
+
+Server sudah dibuat: proyek Supabase `ruangpos-cafe-selasar` (paket gratis, Singapura), lengkap dengan tabel dan aturan aksesnya. Yang tersisa di bawah ini harus Anda kerjakan sendiri.
+
+## 1. Matikan pendaftaran umum
+Buka https://supabase.com/dashboard/project/ravaejxwjfymxpaksfic → **Authentication** → **Sign In / Providers** → matikan **Allow new users to sign up** → **Save**.
+
+## 2. Buat dua akun
+**Authentication** → **Users** → **Add user** → **Create new user**, centang **Auto Confirm User**. Buat dua kali:
+
+1. Akun pemilik (email Anda).
+2. Akun tablet (email lain, misalnya alamat khusus kafe).
+
+Pakai kata sandi panjang dan berbeda. Jangan tulis di repo atau chat.
+
+## 3. Daftarkan ke daftar akses
+**SQL Editor** → tempel, ganti kedua email, lalu **Run**:
+
+```sql
+insert into public.akses (user_id, role)
+select id, case when email = 'EMAIL_PEMILIK' then 'owner' else 'tablet' end
+from auth.users
+where email in ('EMAIL_PEMILIK', 'EMAIL_TABLET');
+
+select u.email, a.role from public.akses a join auth.users u on u.id = a.user_id;
+```
+
+Hasilnya harus dua baris: satu `owner`, satu `tablet`. Email ditulis huruf kecil semua. Akun yang tidak ada di daftar ini tidak bisa membaca atau menulis apa pun.
+
+Mencabut akses (misalnya tablet hilang): `delete from public.akses where role = 'tablet';` lalu ganti kata sandi akun tersebut.
+
+## 4. Isi variabel dan deploy
+Contohnya ada di berkas `.env.example`:
+
+| Nama | Isi |
+|---|---|
+| `VITE_SUPABASE_URL` | `https://ravaejxwjfymxpaksfic.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | kunci `sb_publishable_...` (lihat `.env.example`) |
+
+**Jangan pernah** memakai kunci `secret` atau `service_role`.
+
+Di Vercel: import repo → pilih branch `tahap-2` sebagai Production Branch (**Settings → Git**) → **Settings → Environment Variables** → isi dua variabel di atas → **Redeploy**. Mengubah variabel selalu perlu deploy ulang.
+
+Coba di komputer sendiri: `cp .env.example .env.local`, lalu `npm ci && npm run dev`.
+
+**Penting:** data tablet tersimpan per alamat situs. Kalau tablet sudah berisi data di alamat lama, ekspor cadangan dulu, lalu impor di alamat baru.
+
+## 5. Sambungkan tablet
+1. Kalau pernah mengisi data contoh atau transaksi uji coba, lakukan **Pengaturan → Hapus semua data** dulu. Data yang sudah terkirim ke server tidak bisa dihapus dari tablet.
+2. **Pengaturan → Pantau dari HP** → masuk dengan akun **tablet**.
+
+## 6. Buka di HP
+Buka `https://ALAMAT-SITUS-ANDA/pantau` → masuk dengan akun **pemilik** → simpan ke layar utama sebagai penanda.
+
+## 7. Cek bahwa semuanya jalan
+1. Tablet: buka shift, buat satu transaksi. HP: tekan **Muat ulang**, omzet bertambah (paling lama sekitar 30 detik).
+2. Matikan internet tablet, buat transaksi lagi: kasir tetap jalan. Nyalakan lagi: transaksi muncul di HP.
+3. Batalkan satu transaksi dengan alasan: muncul di "Transaksi dibatalkan".
+4. Tutup shift dengan uang fisik yang sengaja beda: selisih muncul di "Kas per shift".
+
+Transaksi uji ini akan tetap ada di riwayat server. Untuk mengosongkannya sebelum mulai jualan, jalankan di SQL Editor (**hanya sebelum ada data asli**):
+`truncate public.sales, public.shifts, public.products, public.sync_status;`
+
+## Perlu diketahui
+- Yang dikirim: transaksi (nomor meja, catatan, alasan batal), shift (termasuk nama kasir), produk tanpa foto. PIN, QRIS, rekening, dan nama pelanggan **tidak** dikirim.
+- Kiriman hanya berjalan selama aplikasi kasir terbuka di tablet.
+- Di server, transaksi hanya bisa berubah menjadi batal dan shift yang sudah ditutup tidak berubah. Memulihkan cadangan lama atau menghapus data tablet tidak menghapus riwayat.
+- Server bukan pengganti cadangan. Tetap ekspor cadangan JSON secara berkala.
+- Proyek Supabase gratis bisa dijeda otomatis kalau lama tidak dipakai (sekitar seminggu). Buka dashboard lalu **Restore**; tablet akan mengirim susulan sendiri.

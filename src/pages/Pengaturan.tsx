@@ -8,6 +8,8 @@ import { PaymentSettings } from "../components/PaymentSettings";
 import { PinSettings } from "../components/PinSettings";
 import { About } from "../components/About";
 import { StorageSettings } from "../components/StorageSettings";
+import { SyncSettings } from "../components/SyncSettings";
+import { syncConfig } from "../lib/sync";
 import { BackupButton, LastBackup } from "../components/BackupButton";
 
 export function Pengaturan() {
@@ -93,12 +95,13 @@ export function Pengaturan() {
           <PaymentSettings settings={settings ?? defaults} />
           <PinSettings />
           <StorageSettings />
+          <SyncSettings />
           <About />
           <section className="panel">
             <div className="section-heading">
               <div>
                 <h2>Data milik Anda</h2>
-                <p>Tanpa server. Tanpa akun. Sepenuhnya lokal.</p>
+                <p>{syncConfig() ? "Tersimpan di perangkat ini; salinan penjualan dikirim ke server Anda." : "Tanpa server. Tanpa akun. Sepenuhnya lokal."}</p>
               </div>
               <Download size={21} />
             </div>
@@ -145,7 +148,7 @@ export function Pengaturan() {
             <h2>Zona hati-hati</h2>
             <p className="notice">
               Hapus seluruh produk, transaksi, dan pengaturan. Tidak dapat
-              dibatalkan.
+              dibatalkan.{syncConfig() && " Riwayat di server tidak ikut terhapus."}
             </p>
             <button
               className="danger-text"

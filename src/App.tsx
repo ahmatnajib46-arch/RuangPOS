@@ -13,8 +13,17 @@ import { Pengaturan } from "./pages/Pengaturan";
 import { storageInfo } from "./lib/storage";
 import { usePersisted } from "./hooks/usePersisted";
 import type { Line } from "./lib/logic";
+import { startSync, syncConfig } from "./lib/sync";
+import { Pantau } from "./pages/Pantau";
 
 export default function App() {
+  const { pathname } = useLocation();
+  // /pantau dibuka di HP pemilik: tanpa PIN kasir dan tanpa data lokal.
+  if (pathname === "/pantau" && syncConfig()) return <Pantau />;
+  return <Till />;
+}
+function Till() {
+  useEffect(() => startSync(), []);
   return <DataProvider><GuardedApp /></DataProvider>;
 }
 function GuardedApp() {
@@ -59,7 +68,7 @@ function GuardedApp() {
         <footer className="app-footer">
           <span>© 2026 RuangPOS</span>
           <span>Dibuat untuk usaha kecil, dengan sepenuh hati.</span>
-          <span>Data Anda tetap di perangkat ini.</span>
+          {!syncConfig() && <span>Data Anda tetap di perangkat ini.</span>}
         </footer>
       </div>
       <Navigation mobile />

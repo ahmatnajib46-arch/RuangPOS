@@ -252,7 +252,7 @@ export async function seed() {
     const opened = new Date();
     opened.setDate(opened.getDate() - d);
     opened.setHours(7, 0, 0, 0);
-    const shift: Shift = { id: crypto.randomUUID(), openedAt: opened.toISOString(), openingCash: 100000, cashierName: "Kasir contoh", status: "closed" };
+    const shift: Shift = { id: crypto.randomUUID(), openedAt: opened.toISOString(), openingCash: 100000, cashierName: "Kasir contoh", status: "closed", sample: true };
     for (let n = 0; n < 6 + Math.floor(Math.random() * 10); n++) {
       const date = new Date();
       date.setDate(date.getDate() - d);
@@ -273,6 +273,7 @@ export async function seed() {
         method: ["Tunai", "QRIS", "Transfer"][n % 3],
         cash: sum.total,
         voided: false,
+        sample: true,
         customerName: `Pembeli contoh ${n + 1}`,
         taxEnabled: false,
         shiftId: shift.id,

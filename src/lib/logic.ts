@@ -50,6 +50,7 @@ export interface Sale {
   tableNumber?: string;
   voidReason?: string;
   voidedAt?: string;
+  sample?: boolean; // data contoh, tidak dikirim ke server
 }
 export interface BankAccount {
   id: string;
@@ -117,7 +118,7 @@ export function totals(items: Line[], discount: number, rate: number) {
   const tax = Math.round(((subtotal - off) * Math.max(0, rate)) / 100);
   return { subtotal, discount: off, tax, total: subtotal - off + tax };
 }
-export function stats(sales: Sale[], date: string) {
+export function stats(sales: Pick<Sale, "date" | "voided" | "total" | "items">[], date: string) {
   const rows = sales.filter((s) => !s.voided && day(new Date(s.date)) === date);
   const revenue = rows.reduce((s, r) => s + r.total, 0);
   const products = new Map<

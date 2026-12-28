@@ -2093,3 +2093,6 @@ html[data-theme="dark"] .shift-difference.over { color: #8fe1b1; }
 }
 
 .line-note { width: 100%; margin-top: 6px; font-size: 11px; }
+.pantau { max-width: 640px; margin: 0 auto; display: grid; gap: 16px; align-content: start; padding: 16px; }
+.pantau .panel li { margin: 10px 0 10px 18px; font-size: 13px; line-height: 1.6; }
+.pantau-total { font-size: 34px; font-weight: 700; margin: 8px 0 0; }

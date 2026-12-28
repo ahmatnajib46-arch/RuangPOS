@@ -18,6 +18,7 @@ export interface Shift {
   closedAt?: string;
   note?: string;
   summary?: ShiftSummary;
+  sample?: boolean;
 }
 export function wholeRupiah(value: number) {
   if (!Number.isSafeInteger(value) || value < 0) throw new Error("Jumlah harus berupa Rupiah bulat, minimal nol.");
