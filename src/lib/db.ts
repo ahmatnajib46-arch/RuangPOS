@@ -97,7 +97,7 @@ export async function closeShift(id: string, countedCash: number, note: string) 
     const shift = await db.shifts.get(id);
     if (!shift || shift.status !== "open") throw new Error("Shift sudah ditutup atau tidak ditemukan.");
     const sales = await db.sales.where("shiftId").equals(id).toArray();
-    await db.shifts.update(id, { status: "closed", closedAt: new Date().toISOString(), note: note.trim(), summary: summarizeShift(shift, sales, countedCash) });
+    await db.shifts.update(id, { status: "closed", closedAt: new Date(Math.max(Date.now(), Date.parse(shift.openedAt))).toISOString(), note: note.trim(), summary: summarizeShift(shift, sales, countedCash) });
   });
 }
 export async function setupPin(pin: string) {
@@ -187,6 +187,9 @@ export async function saveSale(sale: Sale) {
     for (const i of sale.items) {
       const p = await db.products.get(i.productId);
       if (!p || !p.active) throw new Error("Produk tidak tersedia.");
+      // shortcut: option price changes are not detected, compare against optionGroups if that matters
+      const price = p.price + (i.selectedOptions ?? []).reduce((n, o) => n + o.priceDelta, 0);
+      if (i.price !== price) throw new Error(`Harga ${p.name} berubah. Hapus dari keranjang lalu tambahkan lagi.`);
       if (p.stock !== null) {
         if (p.stock < i.qty) throw new Error(`Stok ${p.name} tidak cukup.`);
         await db.products.update(p.id, { stock: p.stock - i.qty });
@@ -209,6 +212,7 @@ export async function voidSale(id: string) {
   });
 }
 export async function seed() {
+  if (await db.sales.count()) throw new Error("Sudah ada transaksi. Data contoh tidak diisi agar data asli tidak terhapus.");
   const categories = [
     { id: "kopi", name: "Kopi" },
     { id: "minuman", name: "Non-kopi" },

@@ -22,7 +22,7 @@ export function StatCard({
       <strong>{value}</strong>
       <small>
         {i === 0
-          ? "Penjualan bersih hari ini"
+          ? "Total penjualan, termasuk PPN"
           : i === 1
             ? "Pesanan terselesaikan"
             : i === 2

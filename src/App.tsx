@@ -11,6 +11,7 @@ import { Produk } from "./pages/Produk";
 import { Transaksi } from "./pages/Transaksi";
 import { Pengaturan } from "./pages/Pengaturan";
 import { storageInfo } from "./lib/storage";
+import type { Line } from "./lib/logic";
 
 export default function App() {
   return <DataProvider><GuardedApp /></DataProvider>;
@@ -19,6 +20,13 @@ function GuardedApp() {
   const { settings } = useData();
   const [unlocked, setUnlocked] = useState(false);
   const hasPin = !!settings.pin;
+  const draft = {
+    cart: useState<Line[]>([]),
+    discount: useState(0),
+    customerName: useState(""),
+  };
+  const [, setCart] = draft.cart;
+  useEffect(() => { if (!hasPin) setCart([]); }, [hasPin, setCart]);
   useEffect(() => { if (unlocked && hasPin) void storageInfo(true); }, [unlocked, hasPin]);
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,7 +41,7 @@ function GuardedApp() {
         <main>
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/kasir" element={<Kasir />} />
+            <Route path="/kasir" element={<Kasir draft={draft} />} />
             <Route path="/produk" element={<Produk />} />
             <Route path="/transaksi" element={<Transaksi />} />
             <Route path="/pengaturan" element={<Pengaturan />} />

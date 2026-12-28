@@ -11,6 +11,7 @@ import {
 } from "../lib/reports";
 import { useDialogFocus } from "../hooks/useDialogFocus";
 import { optionText } from "../lib/options";
+import { downloadBlob } from "../lib/download";
 
 export function ReportExport({
   date,
@@ -42,16 +43,10 @@ export function ReportExport({
               setReport(result);
               return;
             }
-            const url = URL.createObjectURL(
-              new Blob([reportCSV(result, storeName)], {
-                type: "text/csv;charset=utf-8",
-              }),
+            downloadBlob(
+              new Blob([reportCSV(result, storeName)], { type: "text/csv;charset=utf-8" }),
+              reportFilename(result),
             );
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = reportFilename(result);
-            link.click();
-            URL.revokeObjectURL(url);
             close();
           } catch (error) {
             setError((error as Error).message);

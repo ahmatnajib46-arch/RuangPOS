@@ -62,7 +62,7 @@ it("snapshots option names and prices independently of later catalog edits", () 
 it("groups variants by product in stats and reports while exporting option snapshots", () => {
   const items = [optionLine(product, [[0]]), optionLine(product, [[1], [0]])];
   const sale: Sale = { id: "s", date: "2026-11-21T12:00:00", items, ...totals(items, 0, 0), method: "Tunai", cash: 28000, voided: false };
-  expect(stats([sale], "2026-11-21").top).toEqual([{ name: "Kopi", emoji: "☕", qty: 2 }]);
+  expect(stats([sale], "2026-11-21").top).toEqual([{ id: "coffee", name: "Kopi", emoji: "☕", qty: 2 }]);
   const report = aggregateReport([sale], "harian", "2026-11-21");
   expect(report.products).toHaveLength(1);
   expect(report.products[0]).toMatchObject({ qty: 2, revenue: 28000 });

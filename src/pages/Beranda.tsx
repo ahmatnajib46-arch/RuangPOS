@@ -15,6 +15,7 @@ export function Beranda({ unlock }: { unlock: () => void }) {
   const [now, setNow] = useState(new Date());
   const [forgot, setForgot] = useState(false);
   const [confirmation, setConfirmation] = useState("");
+  const [resetAt, setResetAt] = useState(0);
   const [shake, setShake] = useState(0);
   const form = useRef<HTMLFormElement>(null);
   const creating = !settings.pin;
@@ -22,6 +23,7 @@ export function Beranda({ unlock }: { unlock: () => void }) {
     settings.pinLock ?? emptyAttempts,
     now.getTime(),
   );
+  const resetWait = Math.max(0, Math.ceil((resetAt - now.getTime()) / 1000));
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
@@ -239,6 +241,8 @@ export function Beranda({ unlock }: { unlock: () => void }) {
               className="forgot-pin"
               onClick={() => {
                 setConfirmation("");
+                setNow(new Date());
+                setResetAt(Date.now() + 30_000);
                 setForgot(true);
               }}
             >
@@ -253,7 +257,7 @@ export function Beranda({ unlock }: { unlock: () => void }) {
             className="form-grid"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (confirmation !== "HAPUS" || busy) return;
+              if (confirmation !== "HAPUS" || busy || resetWait) return;
               setBusy(true);
               try {
                 await resetAllData();
@@ -284,9 +288,9 @@ export function Beranda({ unlock }: { unlock: () => void }) {
             </label>
             <button
               className="danger-text"
-              disabled={confirmation !== "HAPUS" || busy}
+              disabled={confirmation !== "HAPUS" || busy || resetWait > 0}
             >
-              Hapus semua data dan reset PIN
+              {resetWait ? `Tunggu ${resetWait} detik` : "Hapus semua data dan reset PIN"}
             </button>
           </form>
         </Modal>

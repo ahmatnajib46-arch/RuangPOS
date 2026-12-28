@@ -109,13 +109,13 @@ export function Produk() {
                       </button>{" "}
                       <button
                         aria-label={"Hapus " + p.name}
-                        onClick={() => {
+                        onClick={async () => {
                           if (
                             confirm(
                               `Hapus ${p.name}? Riwayat transaksi tetap disimpan.`,
                             )
                           )
-                            void db.products.delete(p.id);
+                            await db.products.delete(p.id);
                         }}
                       >
                         <Trash2 size={15} />
@@ -341,20 +341,20 @@ export function Produk() {
               <span>{c.name}</span>
               <div>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     const name = prompt("Nama kategori", c.name);
                     if (name?.trim())
-                      void db.categories.update(c.id, { name: name.trim() });
+                      await db.categories.update(c.id, { name: name.trim() });
                   }}
                 >
                   Ubah
                 </button>{" "}
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     if (products.some((p) => p.category === c.id))
                       alert("Pindahkan produk ke kategori lain dahulu.");
                     else if (confirm("Hapus kategori ini?"))
-                      void db.categories.delete(c.id);
+                      await db.categories.delete(c.id);
                   }}
                 >
                   Hapus

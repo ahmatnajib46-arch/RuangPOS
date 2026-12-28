@@ -13,16 +13,16 @@ export function TopProducts({
       <div className="section-heading">
         <div>
           <h2>Produk terlaris</h2>
-          <p>Favorit pelanggan hari ini</p>
+          <p>Favorit pelanggan pada tanggal ini</p>
         </div>
         <span className="pill">Top 5</span>
       </div>
       {products.length ? (
         products.map((p, i) => (
-          <div className="top-product" key={p.name}>
+          <div className="top-product" key={p.id}>
             <span className="rank">0{i + 1}</span>
             <ProductImage
-              photo={catalog.find((product) => product.name === p.name)?.photo}
+              photo={catalog.find((product) => product.id === p.id)?.photo}
               emoji={p.emoji}
               name={p.name}
               className="list-thumb"

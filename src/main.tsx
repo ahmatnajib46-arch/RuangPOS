@@ -11,6 +11,9 @@ import "./style.css";
 import { applyTheme, initialTheme } from "./lib/theme";
 
 applyTheme(initialTheme());
+window.addEventListener("unhandledrejection", event => {
+  alert(`Terjadi kesalahan, perubahan mungkin belum tersimpan.\n${event.reason?.message ?? event.reason}`);
+});
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -14,6 +14,7 @@ export function Transaksi() {
   const [to, setTo] = useState(day());
   const [detail, setDetail] = useState<Sale | null>(null);
   const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(100);
   const filtered = sales.filter(
     (s) =>
       (!from || day(new Date(s.date)) >= from) &&
@@ -60,7 +61,7 @@ export function Transaksi() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((s) => (
+              {filtered.slice(0, limit).map((s) => (
                 <tr key={s.id}>
                   <td>
                     <strong>#{s.id.slice(0, 8).toUpperCase()}</strong>
@@ -101,6 +102,9 @@ export function Transaksi() {
               ))}
             </tbody>
           </table>
+          {filtered.length > limit && (
+            <button onClick={() => setLimit(limit + 100)}>Tampilkan lebih banyak ({filtered.length - limit} lagi)</button>
+          )}
           {!filtered.length && (
             <p className="no-data">Belum ada transaksi pada rentang ini.</p>
           )}

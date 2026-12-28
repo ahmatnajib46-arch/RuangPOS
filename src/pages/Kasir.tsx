@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import { useData } from "../hooks/useData";
 import { ShoppingCart, ArrowDownAZ, Search } from "lucide-react";
@@ -22,7 +22,10 @@ import { addCartLine, optionLine } from "../lib/options";
 import { OptionPicker } from "../components/OptionPicker";
 import { ShiftControls } from "../components/ShiftControls";
 
-export function Kasir() {
+type State<T> = [T, Dispatch<SetStateAction<T>>];
+export type Draft = { cart: State<Line[]>; discount: State<number>; customerName: State<string> };
+
+export function Kasir({ draft }: { draft: Draft }) {
   const { products, categories, settings, sales, shifts } = useData();
   const activeShift = shifts.find(s => s.status === "open");
   const [picking, setPicking] = useState<Product | null>(null);
@@ -41,11 +44,11 @@ export function Kasir() {
       setCategory("");
     }
   }, [incomingQuery, location.key]);
-  const [cart, setCart] = useState<Line[]>([]);
-  const [discount, setDiscount] = useState(0);
+  const [cart, setCart] = draft.cart;
+  const [discount, setDiscount] = draft.discount;
   const [method, setMethod] = useState("Tunai");
   const [cash, setCash] = useState(0);
-  const [customerName, setCustomerName] = useState("");
+  const [customerName, setCustomerName] = draft.customerName;
   const [selectedAccount, setSelectedAccount] = useState("");
   const accountId = settings.bankAccounts.some(a => a.id === selectedAccount)
     ? selectedAccount : settings.bankAccounts[0]?.id ?? "";

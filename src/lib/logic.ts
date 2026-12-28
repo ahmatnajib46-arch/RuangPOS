@@ -118,12 +118,13 @@ export function stats(sales: Sale[], date: string) {
   const revenue = rows.reduce((s, r) => s + r.total, 0);
   const products = new Map<
     string,
-    { name: string; emoji: string; qty: number }
+    { id: string; name: string; emoji: string; qty: number }
   >();
   for (const s of rows)
     for (const i of s.items) {
       const p = products.get(i.productId);
       products.set(i.productId, {
+        id: i.productId,
         name: i.name,
         emoji: i.emoji,
         qty: (p?.qty ?? 0) + i.qty,
@@ -138,11 +139,17 @@ export function stats(sales: Sale[], date: string) {
   };
 }
 export function series(sales: Sale[], end: string, length: number) {
+  const revenue = new Map<string, number>();
+  for (const s of sales) {
+    if (s.voided) continue;
+    const key = day(new Date(s.date));
+    revenue.set(key, (revenue.get(key) ?? 0) + s.total);
+  }
   return Array.from({ length }, (_, i) => {
     const d = new Date(end + "T12:00:00");
     d.setDate(d.getDate() - length + 1 + i);
     const date = day(d);
-    return { date, value: stats(sales, date).revenue };
+    return { date, value: revenue.get(date) ?? 0 };
   });
 }
 const obj = (v: unknown): v is Record<string, unknown> =>
