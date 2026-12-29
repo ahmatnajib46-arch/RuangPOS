@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { ProductImage } from "./ProductImage";
 import { useDialogFocus } from "../hooks/useDialogFocus";
@@ -65,7 +65,19 @@ export function CartPanel({
   modal,
 }: Props) {
   const ref = useRef<HTMLElement>(null);
+  const cashRef = useRef<HTMLLabelElement>(null);
+  useEffect(() => {
+    if (error.startsWith("Uang diterima")) cashRef.current?.scrollIntoView({ block: "center" });
+  }, [error]);
   useDialogFocus(ref, modal, close);
+  // Tinggi keranjang mengikuti sisa layar, jadi tombol Simpan terlihat tanpa menggulir halaman.
+  useEffect(() => {
+    const fit = () => ref.current?.style.setProperty("--cart-top", `${Math.max(20, ref.current.getBoundingClientRect().top)}px`);
+    fit();
+    window.addEventListener("scroll", fit, { passive: true });
+    window.addEventListener("resize", fit);
+    return () => { window.removeEventListener("scroll", fit); window.removeEventListener("resize", fit); };
+  });
   return (
     <section
       ref={ref}
@@ -88,12 +100,14 @@ export function CartPanel({
         </button>
         <span className="pill">{cart.reduce((s, i) => s + i.qty, 0)} item</span>
       </div>
+      <div className="cart-who">
       <label>Nama pembeli (opsional)
         <input maxLength={60} value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Nama pembeli" autoComplete="name" />
       </label>
       <label>Nomor meja
-        <input maxLength={10} value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="Kosongkan jika bawa pulang" />
+        <input maxLength={10} value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="Kosong = bawa pulang" />
       </label>
+      </div>
       <div className="cart-items">
         {cart.length ? (
           cart.map((i, index) => (
@@ -190,7 +204,7 @@ export function CartPanel({
       </div>
       {method === "Tunai" ? (
         <>
-          <label>
+          <label ref={cashRef}>
             Uang diterima (Rp)
             <MoneyInput
               value={cash || ""}

@@ -6,8 +6,8 @@ import { LoginForm } from "../components/LoginForm";
 import { Title } from "../components/Title";
 
 const SLOT = "ruangpos-sync-pantau";
-interface SaleRow { id: string; date: string; total: number; voided: boolean; items: Line[]; void_reason: string | null; voided_at: string | null; table_number: string | null }
-interface ShiftRow { id: string; opened_at: string; status: string; cashier_name: string | null; note: string | null; expected_cash: number | null; counted_cash: number | null; difference: number | null }
+interface SaleRow { id: string; date: string; total: number; voided: boolean; items: Line[]; void_reason: string | null; voided_at: string | null; table_number: string | null; shift_id: string | null }
+interface ShiftRow { id: string; opened_at: string; closed_at: string | null; status: string; cashier_name: string | null; note: string | null; expected_cash: number | null; counted_cash: number | null; difference: number | null }
 const time = (value: string) => new Date(value).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
 
 async function load() {
@@ -18,7 +18,7 @@ async function load() {
   for (let page: SaleRow[] | null = null; !page || page.length === 1000; sales.push(...page))
     page = await api<SaleRow[]>(SLOT, `sales?select=id,date,total,voided,items&date=gte.${since}&order=id&limit=1000&offset=${sales.length}`);
   const [voided, shifts, status] = await Promise.all([
-    api<SaleRow[]>(SLOT, "sales?select=id,date,total,void_reason,voided_at,table_number&voided=is.true&order=voided_at.desc&limit=20"),
+    api<SaleRow[]>(SLOT, "sales?select=id,date,total,void_reason,voided_at,table_number,shift_id&voided=is.true&order=voided_at.desc&limit=20"),
     api<ShiftRow[]>(SLOT, "shifts?select=*&order=opened_at.desc&limit=14"),
     api<{ last_sync: string }[]>(SLOT, "sync_status?select=last_sync"),
   ]);
@@ -29,7 +29,7 @@ export function Pantau() {
   const [signedIn, setSignedIn] = useState(!!readSession(SLOT));
   const [data, setData] = useState<Awaited<ReturnType<typeof load>>>();
   const [error, setError] = useState("");
-  const refresh = useCallback(() => load().then(d => { setData(d); setError(""); }, (e: Error) => setError(e.message)), []);
+  const refresh = useCallback(() => load().then(d => { setData(d); setError(""); }, (e: Error) => { setError(e.message); setSignedIn(!!readSession(SLOT)); }), []);
   useEffect(() => {
     if (!signedIn) return;
     void refresh();
@@ -80,6 +80,8 @@ export function Pantau() {
               Seharusnya {rupiah(s.expected_cash ?? 0)}, dihitung {rupiah(s.counted_cash ?? 0)}, <strong>selisih {rupiah(s.difference)}</strong>
             </>}
             {s.note && <><br />Catatan: {s.note}</>}
+            {data.voided.some(v => v.shift_id === s.id && s.closed_at && v.voided_at && Date.parse(v.voided_at) > Date.parse(s.closed_at))
+              && <><br /><strong className="error">Ada transaksi dibatalkan setelah shift ini ditutup.</strong></>}
           </li>)}</ul> : <p className="notice">Belum ada shift.</p>}
         </section>
       </>}

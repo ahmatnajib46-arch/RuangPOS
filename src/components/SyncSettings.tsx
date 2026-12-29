@@ -25,7 +25,9 @@ export function SyncSettings() {
           <button onClick={() => void syncNow().then(refresh)}>Kirim sekarang</button>
           <button onClick={() => { logout(SLOT); refresh(); }}>Putuskan akun</button>
         </div>
+        <p className="notice">Pemilik memantau dari HP di <strong>{location.origin}/pantau</strong> dengan akun pemilik.</p>
       </> : <>
+        {error && <p className="error" role="alert">{error}</p>}
         <p className="notice">Masuk dengan akun tablet agar penjualan terkirim ke server. Kasir tetap jalan tanpa internet.</p>
         <LoginForm onLogin={async (email, password) => { await login(SLOT, email, password); await syncNow(); refresh(); }} />
       </>}

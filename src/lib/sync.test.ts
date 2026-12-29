@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { db, openShift, closeShift, saveSale, voidSale, resetAllData, replaceData, getBackup, seed } from "./db";
-import { login, syncNow, syncState } from "./sync";
+import { login, readSession, syncNow, syncState } from "./sync";
 
 const store = new Map<string, string>();
 vi.stubGlobal("localStorage", {
@@ -11,12 +11,15 @@ vi.stubGlobal("localStorage", {
 });
 let calls: { url: string; method?: string; body: string }[] = [];
 let offline = false;
+let role = "tablet";
+let rejectAuth = false;
 vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
   if (offline) throw new TypeError("Failed to fetch");
   calls.push({ url, method: init.method, body: String(init.body) });
-  return new Response(url.includes("/auth/")
-    ? JSON.stringify({ access_token: "a", refresh_token: "r", expires_in: 3600, user: { id: "u", email: "t@x" } })
-    : "");
+  if (url.includes("/auth/")) return rejectAuth
+    ? new Response('{"error_code":"invalid_credentials"}', { status: 400 })
+    : new Response(JSON.stringify({ access_token: "a", refresh_token: "r", expires_in: 3600, user: { id: "u", email: "t@x" } }));
+  return new Response(url.includes("/rest/v1/akses?") ? JSON.stringify([{ role }]) : "");
 });
 const rows = (table: string) => calls.filter(c => c.url.includes(`/rest/v1/${table}?`)).flatMap(c => JSON.parse(c.body));
 let server = 0;
@@ -31,7 +34,7 @@ describe("sync", () => {
   beforeEach(async () => {
     vi.stubEnv("VITE_SUPABASE_URL", `https://s${++server}.test`);
     vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_test");
-    store.clear(); offline = false;
+    store.clear(); offline = false; role = "tablet"; rejectAuth = false;
     await resetAllData();
     await db.products.add({ id: "p", name: "Kopi", category: "c", price: 100, stock: 5, emoji: "☕", active: true });
     await db.settings.put({ id: "store", name: "Kafe", address: "", phone: "", footer: "", taxEnabled: false, bankAccounts: [], pin: { salt: "s", hash: "PINRAHASIA" } as never });
@@ -50,7 +53,7 @@ describe("sync", () => {
     offline = true;
     await sale(shift.id, "s1");
     await syncNow();
-    expect(syncState().error).toBe("Failed to fetch");
+    expect(syncState().error).toContain("Cek internet");
     offline = false;
     await syncNow();
     expect(rows("sales")).toHaveLength(1);
@@ -80,6 +83,22 @@ describe("sync", () => {
     await replaceData(backup);
     await syncNow();
     expect(calls.every(c => c.method === "POST")).toBe(true);
+  });
+
+  it("rejects the owner account on the tablet and explains a wrong password", async () => {
+    role = "owner";
+    await expect(login("ruangpos-sync-tablet", "o@x", "pw")).rejects.toThrow("akun pemilik");
+    expect(readSession("ruangpos-sync-tablet")).toBeNull();
+    rejectAuth = true;
+    await expect(login("ruangpos-sync-tablet", "o@x", "salah")).rejects.toThrow("kata sandi salah");
+  });
+
+  it("asks to sign in again when the refresh token is rejected", async () => {
+    store.set("ruangpos-sync-tablet", JSON.stringify({ access: "a", refresh: "r", expires: 0, userId: "u", email: "t@x" }));
+    rejectAuth = true;
+    await syncNow();
+    expect(readSession("ruangpos-sync-tablet")).toBeNull();
+    expect(syncState().error).toContain("Masuk lagi");
   });
 
   it("does not upload sample data", async () => {

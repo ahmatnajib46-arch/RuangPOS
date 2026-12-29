@@ -10,12 +10,18 @@
 ## Tahap 1 (selesai)
 Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak pesanan bar/dapur, alasan wajib saat batal.
 
-## Tahap 2 (kode selesai, menunggu dipasang): pantau dari HP
+## Tahap 2 (terpasang di Netlify): pantau dari HP
 - Supabase `ruangpos-cafe-selasar`, data satu arah tablet ke server. Skema dan aturan akses: `supabase/migrations/`. Cara pasang: `docs/PASANG-SERVER.md`.
 - Halaman `/pantau` (login pemilik): omzet hari ini, menu terlaris, transaksi batal, selisih kas, waktu kiriman terakhir.
 - Akses dibatasi daftar `akses`; tidak ada yang bisa menghapus lewat API. PIN, QRIS, rekening, foto, dan nama pelanggan tidak dikirim.
 - Tanpa variabel `VITE_SUPABASE_*`, kasir berjalan seperti sebelumnya.
-- Belum diuji: akun asli, deploy, dan tablet fisik.
+- Belum diuji: akun tablet asli dan tablet fisik.
+
+## Audit 29 Desember 2026 (branch `audit-kasir`, belum di-deploy)
+- Diperbaiki: isian rupiah bertitik, tombol Simpan, menu default "Semua", metode bayar kembali Tunai, nama pembeli opsional, salah akun saat login, pesan error, tanda batal setelah shift tutup.
+- Belum dijalankan di server: `supabase/migrations/20261229000000_batal_saja.sql`.
+- Sebelum jualan sungguhan: kosongkan data uji di server (lihat `PASANG-SERVER.md`) dan keluarkan akun tablet dari laptop.
+- Risiko tersisa: "Lupa PIN" menghapus semua data tablet, jadi simpan cadangan di luar tablet. Pembatalan shift lama tidak mengoreksi kas otomatis.
 - Branch `claude/great-euler-dvpggx` (bahan baku/HPP) belum digabung; data bahan dan resep belum ikut dikirim.
 
 ## Tahap 3

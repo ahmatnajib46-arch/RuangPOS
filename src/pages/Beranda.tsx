@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router";
+import { syncConfig } from "../lib/sync";
 import { Delete, LockKeyhole, ShoppingBag } from "lucide-react";
 import { useData } from "../hooks/useData";
 import { attemptUnlock, resetAllData, setupPin } from "../lib/db";
@@ -95,7 +97,9 @@ export function Beranda({ unlock }: { unlock: () => void }) {
               })}
             </strong>
           </time>
-          <small>Data tetap di perangkat ini. Tanpa akun, tanpa server.</small>
+          {syncConfig()
+            ? <small>Kasir tetap jalan tanpa internet. <Link to="/pantau">Saya pemilik: pantau penjualan</Link></small>
+            : <small>Data tetap di perangkat ini. Tanpa akun, tanpa server.</small>}
         </section>
         <section className="panel pin-card">
           <span className="pin-badge">

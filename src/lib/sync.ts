@@ -16,7 +16,20 @@ export type Slot = "ruangpos-sync-tablet" | "ruangpos-sync-pantau";
 export function readSession(slot: Slot): Session | null {
   try { return JSON.parse(localStorage.getItem(slot) ?? "null"); } catch { return null; }
 }
-export const logout = (slot: Slot) => localStorage.removeItem(slot);
+export function logout(slot: Slot) {
+  localStorage.removeItem(slot);
+  if (slot === "ruangpos-sync-tablet") localStorage.removeItem(STATE);
+}
+
+// Pesan yang bisa ditindaklanjuti orang awam.
+function explain(status: number, body: string) {
+  if (body.includes("invalid_credentials")) return "Email atau kata sandi salah.";
+  if (body.includes("email_not_confirmed")) return "Akun belum dikonfirmasi. Di Supabase, centang Auto Confirm User saat membuat akun.";
+  if (body.includes("email_provider_disabled")) return "Login email sedang dimatikan di Supabase.";
+  if (status === 403 || body.includes("42501")) return "Akun ini tidak diizinkan mengirim data. Di kasir pakai akun tablet.";
+  if (status >= 500) return "Server sedang tidak aktif. Buka dashboard Supabase lalu tekan Restore.";
+  return `Server menolak (${status}): ${body.slice(0, 200)}`;
+}
 
 async function request(path: string, init: RequestInit = {}, token?: string) {
   const config = syncConfig();
@@ -30,9 +43,9 @@ async function request(path: string, init: RequestInit = {}, token?: string) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...init.headers,
     },
-  });
+  }).catch(() => { throw new Error("Tidak bisa menghubungi server. Cek internet."); });
   const text = await response.text();
-  if (!response.ok) throw Object.assign(new Error(`Server menolak (${response.status}): ${text.slice(0, 200)}`), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(explain(response.status, text)), { status: response.status });
   return text ? JSON.parse(text) : null;
 }
 
@@ -42,13 +55,28 @@ async function authenticate(slot: Slot, grant: "password" | "refresh_token", bod
   localStorage.setItem(slot, JSON.stringify(session));
   return session;
 }
-export const login = (slot: Slot, email: string, password: string) => authenticate(slot, "password", { email, password });
+export async function login(slot: Slot, email: string, password: string) {
+  await authenticate(slot, "password", { email, password });
+  const wanted = slot === "ruangpos-sync-tablet" ? "tablet" : "owner";
+  const rows = await api<{ role: string }[]>(slot, "akses?select=role").catch((error: Error) => { logout(slot); throw error; });
+  const role = rows[0]?.role;
+  if (role === wanted) return;
+  logout(slot);
+  throw new Error(!role ? "Akun ini belum masuk daftar akses (PASANG-SERVER langkah 3)."
+    : role === "owner" ? "Ini akun pemilik. Di kasir pakai akun tablet; akun pemilik dipakai di halaman Pantau."
+    : "Ini akun tablet. Halaman Pantau memakai akun pemilik.");
+}
 
 async function freshSession(slot: Slot) {
   const session = readSession(slot);
   if (!session) throw new Error("Belum masuk ke server.");
   if (session.expires - Date.now() > 60_000) return session;
-  return authenticate(slot, "refresh_token", { refresh_token: session.refresh });
+  return authenticate(slot, "refresh_token", { refresh_token: session.refresh }).catch((error: Error & { status?: number }) => {
+    // Token yang ditolak tidak akan pulih sendiri. Tab lain mungkin sudah memperbaruinya.
+    if (![400, 401, 403].includes(error.status ?? 0) || readSession(slot)?.refresh !== session.refresh) throw error;
+    localStorage.removeItem(slot);
+    throw new Error("Sesi berakhir. Masuk lagi dengan email dan kata sandi.");
+  });
 }
 export async function api<T>(slot: Slot, path: string, init?: RequestInit): Promise<T> {
   const session = await freshSession(slot);

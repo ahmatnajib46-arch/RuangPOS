@@ -958,9 +958,17 @@ html[data-theme] .payment-settings .qris-image { max-width: 180px; }
 }
 @media (min-width: 1280px) {
   .cart {
-    max-height: calc(100dvh - 40px);
+    max-height: calc(100dvh - var(--cart-top, 20px) - 12px);
     overflow-y: auto;
   }
+  .cart .cart-items {
+    max-height: 160px;
+  }
+}
+.cart-who {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 .cart .section-heading {
   margin-bottom: 9px;
