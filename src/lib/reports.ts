@@ -119,7 +119,7 @@ export function reportCSV(report: SalesReport, storeName: string) {
     ["Rata-rata (Rp)", t.average],
     ["Item terjual", t.quantity],
     ["Diskon (Rp)", t.discount],
-    ["PPN (Rp)", t.tax],
+    ["Pajak (Rp)", t.tax],
     [],
     ["Pembayaran", "Transaksi", "Pendapatan (Rp)"],
     ...report.payments.map((p) => [p.method, p.count, p.revenue]),
@@ -132,7 +132,7 @@ export function reportCSV(report: SalesReport, storeName: string) {
     );
   rows.push(
     [],
-    ["Produk terlaris", "Qty", "Omzet sebelum diskon/PPN (Rp)"],
+    ["Produk terlaris", "Qty", "Omzet sebelum diskon/pajak (Rp)"],
     ...report.products.map((p) => [p.name, p.qty, p.revenue]),
     [],
     ["Waktu", "Pembeli", "Metode", "Total (Rp)", "Pesanan & varian"],

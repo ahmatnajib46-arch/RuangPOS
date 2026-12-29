@@ -153,7 +153,7 @@ function PrintReport({
               ["Rata-rata per transaksi", rupiah(t.average)],
               ["Item terjual", t.quantity],
               ["Diskon", rupiah(t.discount)],
-              ["PPN", rupiah(t.tax)],
+              ["Pajak", rupiah(t.tax)],
             ].map(([label, value]) => (
               <tr key={label}>
                 <th>{label}</th>
@@ -205,7 +205,7 @@ function PrintReport({
           </>
         )}
         <h2>Produk terlaris</h2>
-        <small>Omzet produk sebelum diskon dan PPN.</small>
+        <small>Omzet produk sebelum diskon dan pajak.</small>
         <table>
           <thead>
             <tr>

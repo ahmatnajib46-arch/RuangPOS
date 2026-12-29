@@ -1,5 +1,5 @@
 import { Printer } from "lucide-react";
-import { rupiah, PPN_RATE, type Sale, type Settings } from "../lib/logic";
+import { rupiah, taxLabel, type Sale, type Settings } from "../lib/logic";
 import { Modal } from "./Modal";
 import { optionText } from "../lib/options";
 import { useState } from "react";
@@ -74,7 +74,7 @@ export function Receipt({
         {[
           ["Subtotal", s.subtotal],
           ["Diskon", s.discount],
-          [s.taxEnabled === undefined ? "Pajak" : `PPN ${PPN_RATE}%`, s.tax],
+          [taxLabel(s), s.tax],
           ["TOTAL", s.total],
           ["Dibayar · " + s.method, s.cash],
           ["Kembalian", Math.max(0, s.cash - s.total)],

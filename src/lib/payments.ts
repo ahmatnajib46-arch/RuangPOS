@@ -1,4 +1,4 @@
-import { PPN_RATE, totals, type BankAccount, type Line, type Sale, type Settings } from "./logic";
+import { taxRate, totals, type BankAccount, type Line, type Sale, type Settings } from "./logic";
 
 export function checkoutDetails(
   customerName: string,
@@ -29,7 +29,7 @@ export function buildSale({ cart, discount, method, cash, customerName, tableNum
   tableNumber: string; accountId: string; settings: Settings; shiftId: string;
 }): Sale {
   const details = checkoutDetails(customerName, method, settings, accountId);
-  const sum = totals(cart, discount, settings.taxEnabled ? PPN_RATE : 0);
+  const sum = totals(cart, discount, taxRate(settings));
   if (method === "Tunai" && (!Number.isSafeInteger(cash) || cash < 0))
     throw new Error("Uang diterima harus berupa Rupiah bulat.");
   if (method === "Tunai" && cash < sum.total) throw new Error("Uang diterima belum cukup.");
@@ -37,6 +37,7 @@ export function buildSale({ cart, discount, method, cash, customerName, tableNum
     ...details,
     shiftId,
     taxEnabled: settings.taxEnabled,
+    ...(settings.taxEnabled ? { taxRate: taxRate(settings) } : {}),
     id: crypto.randomUUID(),
     date: new Date().toISOString(),
     items: cart.map(i => ({ ...i, note: i.note?.trim() || undefined })),

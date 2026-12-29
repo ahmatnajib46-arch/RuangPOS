@@ -46,6 +46,7 @@ export interface Sale {
   customerName?: string;
   bankAccount?: BankAccount;
   taxEnabled?: boolean;
+  taxRate?: number;
   shiftId?: string;
   tableNumber?: string;
   voidReason?: string;
@@ -58,13 +59,20 @@ export interface BankAccount {
   accountNumber: string;
   accountHolder: string;
 }
-export const PPN_RATE = 11;
+// Pajak kafe umumnya PBJT daerah, paling tinggi 10%.
+export const DEFAULT_TAX_RATE = 10;
+export const taxRate = (s: { taxEnabled?: boolean; taxRate?: number }) =>
+  s.taxEnabled ? s.taxRate ?? DEFAULT_TAX_RATE : 0;
+// Transaksi tanpa taxRate berasal dari versi lama yang selalu PPN 11%.
+export const taxLabel = (s: { taxEnabled?: boolean; taxRate?: number }) =>
+  s.taxRate !== undefined ? `Pajak ${s.taxRate}%` : s.taxEnabled === undefined ? "Pajak" : "PPN 11%";
 export interface Settings {
   name: string;
   address: string;
   phone: string;
   footer: string;
   taxEnabled: boolean;
+  taxRate?: number;
   qris?: Blob;
   bankAccounts: BankAccount[];
   pin?: PinCredential;
@@ -214,7 +222,7 @@ export function validateBackup(v: unknown): Backup {
     ![s.name, s.address, s.phone, s.footer].every(
       (x) => typeof x === "string",
     ) ||
-    [s.tax, s.taxPercent].some(rate =>
+    [s.tax, s.taxPercent, s.taxRate].some(rate =>
       rate !== undefined &&
       (typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 100),
     ) ||
@@ -269,6 +277,7 @@ export function validateBackup(v: unknown): Backup {
         (t.voidedAt === undefined || (typeof t.voidedAt === "string" && !isNaN(Date.parse(t.voidedAt)))) &&
         (t.bankAccount === undefined || validBankAccount(t.bankAccount)) &&
         (t.taxEnabled === undefined || typeof t.taxEnabled === "boolean") &&
+        (t.taxRate === undefined || (typeof t.taxRate === "number" && t.taxRate >= 0 && t.taxRate <= 100)) &&
         (t.shiftId === undefined || (typeof t.shiftId === "string" && t.shiftId.length > 0)) &&
         ["Tunai", "QRIS", "Transfer"].includes(String(t.method)) &&
         [t.subtotal, t.discount, t.tax, t.total, t.cash].every(money) &&

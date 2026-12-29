@@ -6,7 +6,7 @@ import { saveSale } from "../lib/db";
 import {
   rupiah,
   totals,
-  PPN_RATE,
+  taxRate,
   type Product,
   type Sale,
   type Line,
@@ -57,7 +57,7 @@ export function Kasir({ draft }: { draft: Draft }) {
   const [receipt, setReceipt] = useState<Sale | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const sum = totals(cart, discount, settings.taxEnabled ? PPN_RATE : 0);
+  const sum = totals(cart, discount, taxRate(settings));
   const visible = browseProducts(
     products,
     sales,

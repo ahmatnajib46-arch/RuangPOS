@@ -79,7 +79,7 @@ it("exports BOM semicolon CSV with escaped text and formula protection", () => {
   expect(csv.startsWith('\ufeff"RINGKASAN USAHA";"Warung Melati"')).toBe(true);
   expect(csv).toContain('"Kopi; ""Susu"""');
   expect(csv).toContain('"\'=SUM(1;2)"');
-  expect(csv).toContain('"PPN (Rp)";"209"');
+  expect(csv).toContain('"Pajak (Rp)";"209"');
   expect(reportFilename(report)).toBe("ruangpos-ringkasan-bulanan-2026-11.csv");
 });
 it("handles empty periods with zero totals and complete daily rows", () => {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useData } from "../hooks/useData";
 import { ShoppingBag, X, Download, Upload, Trash2 } from "lucide-react";
 import { db, defaults, replaceData, resetAllData } from "../lib/db";
-import { PPN_RATE, validateBackup, type Settings } from "../lib/logic";
+import { DEFAULT_TAX_RATE, validateBackup, type Settings } from "../lib/logic";
 import { Title } from "../components/Title";
 import { PaymentSettings } from "../components/PaymentSettings";
 import { PinSettings } from "../components/PinSettings";
@@ -17,7 +17,7 @@ export function Pengaturan() {
   const [form, setForm] = useState<Settings | null>(null);
   const [message, setMessage] = useState("");
   const s = form ?? settings ?? defaults;
-  const change = (key: keyof Settings, value: string | boolean) =>
+  const change = (key: keyof Settings, value: string | boolean | number) =>
     setForm({ ...s, [key]: value });
   async function importData(file: File) {
     try {
@@ -51,8 +51,8 @@ export function Pengaturan() {
               e.preventDefault();
               await db.transaction("rw", db.settings, async () => {
                 const current = (await db.settings.get("store")) ?? defaults;
-                const { name, address, phone, footer, taxEnabled, receiptPaper } = s;
-                await db.settings.put({ ...current, name, address, phone, footer, taxEnabled, receiptPaper, id: "store" });
+                const { name, address, phone, footer, taxEnabled, taxRate, receiptPaper } = s;
+                await db.settings.put({ ...current, name, address, phone, footer, taxEnabled, taxRate, receiptPaper, id: "store" });
               });
               setForm(null);
               setMessage("Pengaturan berhasil disimpan.");
@@ -81,8 +81,13 @@ export function Pengaturan() {
                 checked={s.taxEnabled}
                 onChange={(e) => change("taxEnabled", e.target.checked)}
               />
-              Aktifkan PPN {PPN_RATE}%
+              Aktifkan pajak
             </label>
+            {s.taxEnabled && <label>Tarif pajak (cek ke Bapenda)
+              <select value={s.taxRate ?? DEFAULT_TAX_RATE} onChange={e => change("taxRate", Number(e.target.value))}>
+                {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}%</option>)}
+              </select>
+            </label>}
             <label>Lebar kertas struk
               <select value={s.receiptPaper ?? "58"} onChange={e => change("receiptPaper", e.target.value)}>
                 <option value="58">58 mm</option><option value="80">80 mm</option><option value="a4">A4 / normal</option>

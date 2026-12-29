@@ -6,7 +6,7 @@ import { useDialogFocus } from "../hooks/useDialogFocus";
 import { ShoppingBag, Plus, Minus, CircleCheck, Trash2, X } from "lucide-react";
 import {
   rupiah,
-  PPN_RATE,
+  taxRate,
   type Line,
   type Settings,
   type totals,
@@ -183,7 +183,7 @@ export function CartPanel({
           />
         </label>
         {settings.taxEnabled && <p>
-          <span>PPN {PPN_RATE}%</span>
+          <span>Pajak {taxRate(settings)}%</span>
           <b>{rupiah(sum.tax)}</b>
         </p>}
         <p className="grand-total">

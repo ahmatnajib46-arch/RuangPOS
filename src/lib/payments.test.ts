@@ -3,7 +3,8 @@ import { buildSale, checkoutDetails } from "./payments";
 import { defaults } from "./db";
 import {
   migrateSettings,
-  PPN_RATE,
+  taxLabel,
+  taxRate,
   totals,
   validateBackup,
   type BankAccount,
@@ -31,19 +32,28 @@ const backup = {
   settings: { ...defaults, qris: undefined },
 };
 
-it("applies the fixed PPN rate after discount only when enabled", () => {
+it("applies the tax rate after discount only when enabled", () => {
   for (const enabled of [false, true]) {
-    const total = totals(items, 1000, enabled ? PPN_RATE : 0);
+    const total = totals(items, 1000, enabled ? 11 : 0);
     expect(total).toEqual({
       subtotal: 20010,
       discount: 1000,
       tax: enabled ? 2091 : 0,
       total: enabled ? 21101 : 19010,
     });
-    expect(totals([], 1000, enabled ? PPN_RATE : 0).total).toBe(0);
-    expect(totals(items, 99999, enabled ? PPN_RATE : 0).total).toBe(0);
+    expect(totals([], 1000, enabled ? 11 : 0).total).toBe(0);
+    expect(totals(items, 99999, enabled ? 11 : 0).total).toBe(0);
   }
 });
+it("uses the chosen tax rate and keeps old receipts at PPN 11%", () => {
+  expect(taxRate({ taxEnabled: false, taxRate: 5 })).toBe(0);
+  expect(taxRate({ taxEnabled: true })).toBe(10);
+  expect(taxRate({ taxEnabled: true, taxRate: 5 })).toBe(5);
+  expect(taxLabel({ taxEnabled: true, taxRate: 5 })).toBe("Pajak 5%");
+  expect(taxLabel({ taxEnabled: true })).toBe("PPN 11%");
+  expect(taxLabel({})).toBe("Pajak");
+});
+
 it("migrates both legacy tax field names and preserves an explicit toggle", () => {
   const legacy = { name: "Warung", address: "", phone: "", footer: "" };
   expect(migrateSettings(legacy)).toEqual({
