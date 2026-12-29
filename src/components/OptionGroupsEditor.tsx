@@ -1,4 +1,5 @@
 import type { OptionGroup } from "../lib/options";
+import { MoneyInput } from "./MoneyInput";
 
 function move<T>(items: T[], from: number, to: number) {
   const result = [...items];
@@ -20,7 +21,7 @@ export function OptionGroupsEditor({ groups, change }: { groups: OptionGroup[]; 
       </div>
       {group.options.map((option, oi) => <div className="option-row" key={oi}>
         <label>Nama pilihan<input required maxLength={60} value={option.name} onChange={e => update(index, { options: group.options.map((o, j) => j === oi ? { ...o, name: e.target.value } : o) })} /></label>
-        <label>Selisih harga (Rp)<input required type="number" step="1" value={option.priceDelta} onChange={e => update(index, { options: group.options.map((o, j) => j === oi ? { ...o, priceDelta: Number(e.target.value) } : o) })} /></label>
+        <label>Selisih harga (Rp)<MoneyInput signed required value={option.priceDelta} onChange={v => update(index, { options: group.options.map((o, j) => j === oi ? { ...o, priceDelta: Number(v) } : o) })} /></label>
         <div className="actions">
           <button type="button" aria-label={`Naikkan pilihan ${oi + 1} grup ${index + 1}`} disabled={oi === 0} onClick={() => update(index, { options: move(group.options, oi, oi - 1) })}>↑</button>
           <button type="button" aria-label={`Turunkan pilihan ${oi + 1} grup ${index + 1}`} disabled={oi === group.options.length - 1} onClick={() => update(index, { options: move(group.options, oi, oi + 1) })}>↓</button>

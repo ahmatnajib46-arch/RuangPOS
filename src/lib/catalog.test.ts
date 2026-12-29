@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { browseProducts, defaultCategory } from "./catalog";
+import { browseProducts } from "./catalog";
 import type { Product, Sale } from "./logic";
 const products: Product[] = ["Zaitun", "Americano", "Matcha"].map(
   (name, i) => ({
@@ -74,12 +74,4 @@ it("searches all active products regardless of the selected category", () => {
     expect(browseProducts(products, [], category, "missing", "default")).toEqual([]);
   }
   expect(browseProducts(products, [], "best", "   ", "default")).toEqual([]);
-});
-it("defaults to Semua unless active products have recent non-voided sales", () => {
-  const now = new Date("2026-03-30T12:00:00");
-  expect(defaultCategory(products, [], now)).toBe("");
-  expect(defaultCategory([], [], now)).toBe("");
-  expect(defaultCategory(products, [sale("2026-03-30T12:00:00", "0", 1)], now)).toBe("best");
-  expect(defaultCategory(products, [sale("2026-02-01T12:00:00", "0", 1), sale("2026-03-30T12:00:00", "1", 1, true)], now)).toBe("");
-  expect(defaultCategory(products.map(p => ({ ...p, active: false })), [sale("2026-03-30T12:00:00", "0", 1)], now)).toBe("");
 });

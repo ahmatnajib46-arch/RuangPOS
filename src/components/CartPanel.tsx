@@ -13,6 +13,7 @@ import {
 } from "../lib/logic";
 import { shortMoney } from "../lib/format";
 import { optionText } from "../lib/options";
+import { MoneyInput } from "./MoneyInput";
 type Props = {
   cart: Line[];
   setCart: Dispatch<SetStateAction<Line[]>>;
@@ -87,8 +88,8 @@ export function CartPanel({
         </button>
         <span className="pill">{cart.reduce((s, i) => s + i.qty, 0)} item</span>
       </div>
-      <label>Nama pembeli
-        <input required maxLength={60} value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Nama pembeli" autoComplete="name" />
+      <label>Nama pembeli (opsional)
+        <input maxLength={60} value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Nama pembeli" autoComplete="name" />
       </label>
       <label>Nomor meja
         <input maxLength={10} value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="Kosongkan jika bawa pulang" />
@@ -160,18 +161,17 @@ export function CartPanel({
         </p>
         <label>
           Diskon (Rp)
-          <input
+          <MoneyInput
             aria-label="Diskon"
-            type="number"
-            min="0"
-            value={discount}
-            onChange={(e) => setDiscount(Number(e.target.value))}
+            value={discount || ""}
+            placeholder="0"
+            onChange={(v) => setDiscount(Number(v))}
           />
         </label>
-        <p>
-          <span>PPN {PPN_RATE}%{!settings.taxEnabled && " (nonaktif)"}</span>
+        {settings.taxEnabled && <p>
+          <span>PPN {PPN_RATE}%</span>
           <b>{rupiah(sum.tax)}</b>
-        </p>
+        </p>}
         <p className="grand-total">
           <span>Total pembayaran</span>
           <b>{rupiah(sum.total)}</b>
@@ -192,16 +192,10 @@ export function CartPanel({
         <>
           <label>
             Uang diterima (Rp)
-            <input
-              type="number"
-              min="0"
+            <MoneyInput
               value={cash || ""}
               placeholder="0"
-              step="1"
-              inputMode="numeric"
-              onChange={(e) =>
-                setCash(Math.max(0, Math.trunc(Number(e.target.value))))
-              }
+              onChange={(v) => setCash(Number(v))}
             />
           </label>
           <div className="quick-cash">
@@ -228,19 +222,22 @@ export function CartPanel({
         </> : <p className="notice">Belum ada rekening. <Link to="/pengaturan">Tambahkan rekening di Pengaturan</Link>.</p>)}
         <p className="notice">Pastikan pembayaran {method} sudah diterima sebelum menyimpan.</p>
       </div>}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      <button
-        className="primary pay"
-        disabled={!shiftOpen || !cart.length || busy || (method === "QRIS" && !settings.qris) || (method === "Transfer" && !accountId)}
-        onClick={() => void pay()}
-      >
-        <CircleCheck size={18} />
-        {busy ? "Menyimpan..." : !shiftOpen ? "Buka shift dahulu" : "Simpan transaksi"}
-      </button>
+      {/* Menempel di bawah keranjang supaya tombol dan pesan gagal selalu terlihat. */}
+      <div className="cart-footer">
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+        <button
+          className="primary pay"
+          disabled={!shiftOpen || !cart.length || busy || (method === "QRIS" && !settings.qris) || (method === "Transfer" && !accountId)}
+          onClick={() => void pay()}
+        >
+          <CircleCheck size={18} />
+          {busy ? "Menyimpan..." : !shiftOpen ? "Buka shift dahulu" : "Simpan transaksi"}
+        </button>
+      </div>
     </section>
   );
 }

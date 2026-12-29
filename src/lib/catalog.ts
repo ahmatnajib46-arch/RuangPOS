@@ -1,10 +1,5 @@
 import { day, type Product, type Sale } from "./logic";
 export type ProductSort = "default" | "asc" | "desc";
-export function defaultCategory(products: Product[], sales: Sale[], now = new Date()) {
-  return browseProducts(products, sales, "best", "", "default", now).length
-    ? "best"
-    : "";
-}
 export function browseProducts(
   products: Product[],
   sales: Sale[],

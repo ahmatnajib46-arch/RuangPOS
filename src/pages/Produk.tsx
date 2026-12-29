@@ -11,6 +11,7 @@ import { resizePhoto } from "../lib/photos";
 import { validOptionGroups } from "../lib/options";
 import { OptionGroupsEditor } from "../components/OptionGroupsEditor";
 import { StockReport } from "../components/StockReport";
+import { MoneyInput } from "../components/MoneyInput";
 
 export function Produk() {
   const { products, categories } = useData();
@@ -258,15 +259,10 @@ export function Produk() {
             </label>
             <label>
               Harga (Rp)
-              <input
+              <MoneyInput
                 required
-                type="number"
-                min="0"
-                step="1"
-                value={edit.price}
-                onChange={(e) =>
-                  setEdit({ ...edit, price: Number(e.target.value) })
-                }
+                value={edit.price || ""}
+                onChange={(price) => setEdit({ ...edit, price: Number(price) })}
               />
             </label>
             <label>

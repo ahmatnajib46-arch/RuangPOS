@@ -9,7 +9,7 @@ import { ShiftHistory } from "../components/ShiftHistory";
 import { optionText } from "../lib/options";
 
 export function Transaksi() {
-  const { sales, settings } = useData();
+  const { sales, settings, shifts } = useData();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState(day());
   const [detail, setDetail] = useState<Sale | null>(null);
@@ -21,6 +21,14 @@ export function Transaksi() {
       (!to || day(new Date(s.date)) <= to) &&
       (s.customerName ?? "").toLocaleLowerCase("id-ID").includes(query.trim().toLocaleLowerCase("id-ID")),
   );
+  function askVoid(s: Sale) {
+    const closed = shifts.some(shift => shift.id === s.shiftId && shift.status === "closed");
+    const warning = closed ? "\nShift transaksi ini sudah ditutup. Kalau uang dikembalikan dari laci, tulis di catatan saat tutup shift." : "";
+    const reason = prompt("Batalkan transaksi? Stok akan dikembalikan." + warning + "\nAlasan pembatalan (wajib):");
+    if (reason === null) return;
+    if (!reason.trim()) return alert("Transaksi tidak dibatalkan: alasan wajib diisi.");
+    void voidSale(s.id, reason.slice(0, 200));
+  }
   return (
     <>
       <Title eyebrow="CATATAN SETIAP LANGKAH USAHA" title="Riwayat transaksi">
@@ -85,10 +93,7 @@ export function Transaksi() {
                       {!s.voided && (
                         <button
                           className="danger-text"
-                          onClick={() => {
-                            const reason = prompt("Batalkan transaksi? Stok akan dikembalikan.\nAlasan pembatalan (wajib):");
-                            if (reason !== null) void voidSale(s.id, reason);
-                          }}
+                          onClick={() => askVoid(s)}
                         >
                           Batalkan
                         </button>

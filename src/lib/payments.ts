@@ -7,8 +7,8 @@ export function checkoutDetails(
   accountId: string,
 ) {
   const name = customerName.trim();
-  if (!name || name.length > 60)
-    throw new Error("Nama pembeli wajib diisi (maksimal 60 karakter).");
+  if (name.length > 60)
+    throw new Error("Nama pembeli maksimal 60 karakter.");
   if (!["Tunai", "QRIS", "Transfer"].includes(method))
     throw new Error("Metode pembayaran tidak valid.");
   if (method === "QRIS" && !settings.qris)
@@ -20,5 +20,6 @@ export function checkoutDetails(
       throw new Error("Pilih rekening transfer yang tersedia di Pengaturan.");
     bankAccount = { ...account };
   }
-  return { customerName: name, ...(bankAccount ? { bankAccount } : {}) };
+  // Cadangan menolak nama kosong, jadi kolomnya dihilangkan.
+  return { ...(name ? { customerName: name } : {}), ...(bankAccount ? { bankAccount } : {}) };
 }

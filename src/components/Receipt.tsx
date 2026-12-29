@@ -78,7 +78,7 @@ export function Receipt({
           ["TOTAL", s.total],
           ["Dibayar · " + s.method, s.cash],
           ["Kembalian", Math.max(0, s.cash - s.total)],
-        ].map(([label, value]) => (
+        ].filter(([label, value]) => value !== 0 || !String(label).startsWith("P")).map(([label, value]) => (
           <p className="receipt-row" key={label}>
             <span>{label}</span>
             <b>{rupiah(Number(value))}</b>

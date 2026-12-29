@@ -4,6 +4,7 @@ import { openShift, closeShift } from "../lib/db";
 import { rupiah, type Sale } from "../lib/logic";
 import { summarizeShift, type Shift } from "../lib/shifts";
 import { Modal } from "./Modal";
+import { MoneyInput } from "./MoneyInput";
 import { BackupButton, LastBackup } from "./BackupButton";
 
 export function ShiftControls({ allowOpen = true }: { allowOpen?: boolean }) {
@@ -32,7 +33,7 @@ export function ShiftControls({ allowOpen = true }: { allowOpen?: boolean }) {
         catch (error) { setError((error as Error).message); }
         finally { setBusy(false); }
       }}>
-        <label>Modal awal (Rp)<input required type="number" min="0" step="1" inputMode="numeric" value={opening} onChange={e => setOpening(e.target.value)} /></label>
+        <label>Modal awal (Rp)<MoneyInput required value={opening} onChange={setOpening} /></label>
         <label>Nama kasir (opsional)<input maxLength={60} value={cashier} onChange={e => setCashier(e.target.value)} /></label>
         <button className="primary" disabled={busy}>{busy ? "Membuka..." : "Buka shift"}</button>
       </form>
@@ -62,7 +63,7 @@ function CloseShiftDialog({ shift, sales, close, saved }: { shift: Shift; sales:
       {summary.payments.map(p => <p className="receipt-row" key={p.method}><span>{p.method} · {p.count} transaksi</span><b>{rupiah(p.total)}</b></p>)}
       <p className="grand-total">Kas seharusnya <b>{rupiah(summary.expectedCash)}</b></p>
       <small className="notice">Modal awal + penjualan tunai bersih (setelah kembalian). Transaksi batal tidak dihitung.</small>
-      <label>Uang fisik dihitung (Rp)<input required type="number" min="0" step="1" inputMode="numeric" value={counted} onChange={e => setCounted(e.target.value)} /></label>
+      <label>Uang fisik dihitung (Rp)<MoneyInput required value={counted} onChange={setCounted} /></label>
       {valid && <Difference value={summary.difference} />}
       <label>Catatan (opsional)<textarea maxLength={500} value={note} onChange={e => setNote(e.target.value)} /></label>
       <p className="notice">Ringkasan disimpan saat ditutup dan tidak berubah jika ada pembatalan sesudahnya.</p>

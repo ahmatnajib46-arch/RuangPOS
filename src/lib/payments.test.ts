@@ -60,14 +60,15 @@ it("migrates both legacy tax field names and preserves an explicit toggle", () =
   expect(migrateSettings(settings)).toEqual(settings);
   expect(migrateSettings({ ...legacy, tax: 5 })).not.toHaveProperty("tax");
 });
-it("requires a trimmed customer name and snapshots the selected transfer account", () => {
+it("trims an optional customer name and snapshots the selected transfer account", () => {
   expect(checkoutDetails("  Siti  ", "Tunai", defaults, "")).toEqual({
     customerName: "Siti",
   });
-  for (const name of ["", "  ", "a".repeat(61)])
-    expect(() => checkoutDetails(name, "Tunai", defaults, "")).toThrow(
-      "Nama pembeli",
-    );
+  for (const name of ["", "  "])
+    expect(checkoutDetails(name, "Tunai", defaults, "")).toEqual({});
+  expect(() => checkoutDetails("a".repeat(61), "Tunai", defaults, "")).toThrow(
+    "Nama pembeli",
+  );
   const details = checkoutDetails("Siti", "Transfer", settings, account.id);
   expect(details.bankAccount).toEqual(account);
   expect(details.bankAccount).not.toBe(account);

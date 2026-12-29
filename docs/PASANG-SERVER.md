@@ -22,7 +22,8 @@ Pakai kata sandi panjang dan berbeda. Jangan tulis di repo atau chat.
 insert into public.akses (user_id, role)
 select id, case when email = 'EMAIL_PEMILIK' then 'owner' else 'tablet' end
 from auth.users
-where email in ('EMAIL_PEMILIK', 'EMAIL_TABLET');
+where email in ('EMAIL_PEMILIK', 'EMAIL_TABLET')
+on conflict (user_id) do update set role = excluded.role;
 
 select u.email, a.role from public.akses a join auth.users u on u.id = a.user_id;
 ```
@@ -41,7 +42,7 @@ Contohnya ada di berkas `.env.example`:
 
 **Jangan pernah** memakai kunci `secret` atau `service_role`.
 
-Di Vercel: import repo → pilih branch `tahap-2` sebagai Production Branch (**Settings → Git**) → **Settings → Environment Variables** → isi dua variabel di atas → **Redeploy**. Mengubah variabel selalu perlu deploy ulang.
+Situs berjalan di Netlify, proyek `ruangpos-cafe-selasar`: https://ruangpos-cafe-selasar.netlify.app. Dua variabel di atas diisi di **Project configuration → Environment variables**. Mengubah variabel selalu perlu deploy ulang. (Vercel paket Hobby tidak boleh dipakai untuk usaha.)
 
 Coba di komputer sendiri: `cp .env.example .env.local`, lalu `npm ci && npm run dev`.
 

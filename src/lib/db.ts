@@ -186,7 +186,7 @@ export async function saveSale(sale: Sale) {
     const items = [];
     for (const i of sale.items) {
       const p = await db.products.get(i.productId);
-      if (!p || !p.active) throw new Error("Produk tidak tersedia.");
+      if (!p || !p.active) throw new Error(`${i.name} sudah tidak tersedia. Hapus dari keranjang.`);
       // shortcut: option price changes are not detected, compare against optionGroups if that matters
       const price = p.price + (i.selectedOptions ?? []).reduce((n, o) => n + o.priceDelta, 0);
       if (i.price !== price) throw new Error(`Harga ${p.name} berubah. Hapus dari keranjang lalu tambahkan lagi.`);

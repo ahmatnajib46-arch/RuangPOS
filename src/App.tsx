@@ -44,6 +44,9 @@ function GuardedApp() {
     if (hasPin) return;
     setCart([]); setDiscount(0); setCustomerName(""); setTableNumber("");
   }, [hasPin, setCart, setDiscount, setCustomerName, setTableNumber]);
+  // Diskon pesanan yang dikosongkan tidak boleh ikut ke pelanggan berikutnya.
+  const emptyCart = !draft.cart[0].length;
+  useEffect(() => { if (emptyCart) setDiscount(0); }, [emptyCart, setDiscount]);
   useEffect(() => { if (unlocked && hasPin) void storageInfo(true); }, [unlocked, hasPin]);
   const navigate = useNavigate();
   const location = useLocation();

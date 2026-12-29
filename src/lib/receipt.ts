@@ -20,7 +20,7 @@ export function receiptText(sale: Sale, settings: Settings) {
     if (item.selectedOptions?.length) lines.push(`  ${optionText(item)}`);
     if (item.note) lines.push(`  Catatan: ${item.note}`);
   }
-  lines.push("------------------------------", `Subtotal: ${rupiah(sale.subtotal)}`, `Diskon: ${rupiah(sale.discount)}`, `${sale.taxEnabled === undefined ? "Pajak" : `PPN ${PPN_RATE}%`}: ${rupiah(sale.tax)}`, `TOTAL: ${rupiah(sale.total)}`, `Pembayaran: ${sale.method}`, `Dibayar: ${rupiah(sale.cash)}`, `Kembalian: ${rupiah(Math.max(0, sale.cash - sale.total))}`);
+  lines.push("------------------------------", `Subtotal: ${rupiah(sale.subtotal)}`, `Diskon: ${rupiah(sale.discount)}`, ...(sale.tax ? [`${sale.taxEnabled === undefined ? "Pajak" : `PPN ${PPN_RATE}%`}: ${rupiah(sale.tax)}`] : []), `TOTAL: ${rupiah(sale.total)}`, `Pembayaran: ${sale.method}`, `Dibayar: ${rupiah(sale.cash)}`, `Kembalian: ${rupiah(Math.max(0, sale.cash - sale.total))}`);
   if (sale.bankAccount) lines.push(`Bank: ${sale.bankAccount.bankName}`, `Rekening: ${sale.bankAccount.accountNumber}`, `a.n. ${sale.bankAccount.accountHolder}`);
   lines.push("", settings.footer, "RuangPOS · Kasir lokal untuk usaha Anda");
   return lines.join("\n");

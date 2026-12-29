@@ -15,7 +15,7 @@ import { Empty } from "../components/EmptyState";
 import { Receipt } from "../components/Receipt";
 import { ProductCard } from "../components/ProductCard";
 import { CartPanel } from "../components/CartPanel";
-import { browseProducts, defaultCategory, type ProductSort } from "../lib/catalog";
+import { browseProducts, type ProductSort } from "../lib/catalog";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { checkoutDetails } from "../lib/payments";
 import { addCartLine, optionLine } from "../lib/options";
@@ -36,7 +36,8 @@ export function Kasir({ draft }: { draft: Draft }) {
   const [sort, setSort] = useState<ProductSort>("default");
   const [cartOpen, setCartOpen] = useState(false);
   const smallScreen = useMediaQuery("(max-width: 1279px)");
-  const category = selectedCategory ?? defaultCategory(products, sales);
+  // Default "Semua": menu yang belum pernah terjual tidak boleh terlihat hilang.
+  const category = selectedCategory ?? "";
   const incomingQuery = params.get("q");
   useEffect(() => {
     if (incomingQuery !== null) {
@@ -80,6 +81,8 @@ export function Kasir({ draft }: { draft: Draft }) {
   const increment = (line: Line) => {
     try { addLine(line); } catch (error) { setError((error as Error).message); }
   };
+  // Pesan gagal lama tidak boleh tertinggal setelah isian diperbaiki.
+  useEffect(() => setError(""), [cash, method, discount, customerName]);
   async function pay() {
     setError("");
     if (!cart.length) return;
@@ -115,6 +118,7 @@ export function Kasir({ draft }: { draft: Draft }) {
       setReceipt(s);
       setCart([]);
       setCash(0);
+      setMethod("Tunai");
       setCustomerName("");
       setTableNumber("");
       setDiscount(0);
