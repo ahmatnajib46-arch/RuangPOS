@@ -1,7 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import { photoDataURL, photoBlob } from "./photos";
 import {
-  totals,
   stockAfterVoid,
   migrateSettings,
   withoutBackupMetadata,
@@ -13,7 +12,6 @@ import {
 } from "./logic";
 import { createPin, verifyPin, cooldownSeconds, nextPinAttempt, emptyAttempts } from "./pin";
 import { summarizeShift, wholeRupiah, type Shift } from "./shifts";
-import { optionLine } from "./options";
 export const defaults: Settings = {
   name: "Ruang Kopi",
   address: "Jl. Melati No. 12, Bandung",
@@ -211,85 +209,5 @@ export async function voidSale(id: string, reason: string) {
         await db.products.update(p.id, { stock: stockAfterVoid(p.stock, i) });
     }
     await db.sales.update(id, { voided: true, voidReason, voidedAt: new Date().toISOString() });
-  });
-}
-export async function seed() {
-  if (await db.sales.count()) throw new Error("Sudah ada transaksi. Data contoh tidak diisi agar data asli tidak terhapus.");
-  const categories = [
-    { id: "kopi", name: "Kopi" },
-    { id: "minuman", name: "Non-kopi" },
-    { id: "makanan", name: "Makanan" },
-    { id: "camilan", name: "Camilan" },
-  ];
-  const products: Omit<Product, "photo">[] = [
-    ["Es Kopi Susu", "kopi", 18000, "🧋"],
-    ["Americano", "kopi", 15000, "☕"],
-    ["Cappuccino", "kopi", 22000, "☕"],
-    ["Matcha Latte", "minuman", 24000, "🍵"],
-    ["Es Cokelat", "minuman", 20000, "🥤"],
-    ["Nasi Goreng", "makanan", 28000, "🍛"],
-    ["Roti Bakar", "camilan", 16000, "🍞"],
-    ["Kentang Goreng", "camilan", 18000, "🍟"],
-  ].map((p, i) => ({
-    id: `p${i}`,
-    name: String(p[0]),
-    category: String(p[1]),
-    price: Number(p[2]),
-    emoji: String(p[3]),
-    stock: 100,
-    active: true,
-    description: `${p[0]} favorit, disiapkan segar untuk menemani hari Anda.`,
-    optionGroups: i < 5 ? [
-      { name: "Ukuran", required: true, multiple: false, options: [{ name: "Regular", priceDelta: 0 }, { name: "Large", priceDelta: 5000 }] },
-      { name: "Gula", required: true, multiple: false, options: [{ name: "Normal", priceDelta: 0 }, { name: "Sedikit", priceDelta: 0 }, { name: "Tanpa gula", priceDelta: 0 }] },
-      { name: "Topping", required: false, multiple: true, options: [{ name: "Boba", priceDelta: 3000 }, { name: "Jelly", priceDelta: 2000 }] },
-    ] : [],
-  }));
-  const sales: Sale[] = [];
-  const shifts: Shift[] = [];
-  for (let d = 29; d >= 0; d--)
-  {
-    const opened = new Date();
-    opened.setDate(opened.getDate() - d);
-    opened.setHours(7, 0, 0, 0);
-    const shift: Shift = { id: crypto.randomUUID(), openedAt: opened.toISOString(), openingCash: 100000, cashierName: "Kasir contoh", status: "closed", sample: true };
-    for (let n = 0; n < 6 + Math.floor(Math.random() * 10); n++) {
-      const date = new Date();
-      date.setDate(date.getDate() - d);
-      date.setHours(8 + (n % 12), n * 3, 0, 0);
-      const p = products[Math.floor(Math.random() * products.length)];
-      const items = [
-        {
-          ...optionLine(p, p.optionGroups?.map(g => g.required ? [0] : [])),
-          qty: 1 + Math.floor(Math.random() * 3),
-        },
-      ];
-      const sum = totals(items, 0, 0);
-      sales.push({
-        id: crypto.randomUUID(),
-        date: date.toISOString(),
-        items,
-        ...sum,
-        method: ["Tunai", "QRIS", "Transfer"][n % 3],
-        cash: sum.total,
-        voided: false,
-        sample: true,
-        customerName: `Pembeli contoh ${n + 1}`,
-        taxEnabled: false,
-        shiftId: shift.id,
-      });
-    }
-    const closed = new Date(opened);
-    closed.setHours(23, 0, 0, 0);
-    const expected = summarizeShift(shift, sales, 0).expectedCash;
-    shifts.push({ ...shift, closedAt: closed.toISOString(), summary: summarizeShift(shift, sales, expected), note: "Data contoh" });
-  }
-  await replaceData({
-    version: 1,
-    products,
-    categories,
-    sales,
-    shifts,
-    settings: { ...defaults, qris: undefined },
   });
 }

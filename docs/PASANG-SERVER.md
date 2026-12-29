@@ -49,7 +49,7 @@ Coba di komputer sendiri: `cp .env.example .env.local`, lalu `npm ci && npm run 
 **Penting:** data tablet tersimpan per alamat situs. Kalau tablet sudah berisi data di alamat lama, ekspor cadangan dulu, lalu impor di alamat baru.
 
 ## 5. Sambungkan tablet
-1. Kalau pernah mengisi data contoh atau transaksi uji coba, lakukan **Pengaturan → Hapus semua data** dulu. Data yang sudah terkirim ke server tidak bisa dihapus dari tablet.
+1. Kalau pernah mencatat transaksi uji coba, lakukan **Pengaturan → Hapus semua data** dulu. Data yang sudah terkirim ke server tidak bisa dihapus dari tablet.
 2. **Pengaturan → Pantau dari HP** → masuk dengan akun **tablet**.
 
 ## 6. Buka di HP
@@ -65,7 +65,7 @@ Transaksi uji ini akan tetap ada di riwayat server. Untuk mengosongkannya sebelu
 `truncate public.sales, public.shifts, public.products, public.sync_status;`
 
 ## Perlu diketahui
-- Yang dikirim: transaksi (nomor meja, catatan, alasan batal), shift (termasuk nama kasir), produk tanpa foto. PIN, QRIS, rekening, dan nama pelanggan **tidak** dikirim.
+- Yang dikirim: transaksi (nomor meja, catatan, alasan batal) dan shift (termasuk nama kasir). PIN, QRIS, rekening, dan nama pelanggan **tidak** dikirim.
 - Kiriman hanya berjalan selama aplikasi kasir terbuka di tablet.
 - Di server, transaksi hanya bisa berubah menjadi batal dan shift yang sudah ditutup tidak berubah. Memulihkan cadangan lama atau menghapus data tablet tidak menghapus riwayat.
 - Server bukan pengganti cadangan. Tetap ekspor cadangan JSON secara berkala.

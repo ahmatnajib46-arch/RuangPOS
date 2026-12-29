@@ -36,7 +36,7 @@ export function Produk() {
                 id: crypto.randomUUID(),
                 name: "",
                 category: categories[0]?.id ?? "",
-                price: 0,
+                price: NaN, // kolom kosong; "required" menahan simpan sampai diisi
                 stock: null,
                 emoji: "☕",
                 active: true,
@@ -261,8 +261,8 @@ export function Produk() {
               Harga (Rp)
               <MoneyInput
                 required
-                value={edit.price || ""}
-                onChange={(price) => setEdit({ ...edit, price: Number(price) })}
+                value={Number.isNaN(edit.price) ? "" : edit.price}
+                onChange={(price) => setEdit({ ...edit, price: price === "" ? NaN : Number(price) })}
               />
             </label>
             <label>

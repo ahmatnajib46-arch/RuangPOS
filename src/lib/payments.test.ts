@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { checkoutDetails } from "./payments";
+import { buildSale, checkoutDetails } from "./payments";
 import { defaults } from "./db";
 import {
   migrateSettings,
@@ -59,6 +59,17 @@ it("migrates both legacy tax field names and preserves an explicit toggle", () =
   ).toBe(false);
   expect(migrateSettings(settings)).toEqual(settings);
   expect(migrateSettings({ ...legacy, tax: 5 })).not.toHaveProperty("tax");
+});
+it("builds the saved sale: cash, change and non-cash amounts", () => {
+  const cart = [{ productId: "p", name: "Kopi", emoji: "", price: 18000, qty: 2, note: "  " }];
+  const input = { cart, discount: 1000, method: "Tunai", cash: 50000, customerName: " ", tableNumber: " 3 ", accountId: "", settings: defaults, shiftId: "s" };
+  const sale = buildSale(input);
+  expect(sale).toMatchObject({ subtotal: 36000, discount: 1000, total: 35000, cash: 50000, method: "Tunai", tableNumber: "3", shiftId: "s", voided: false });
+  expect(sale.customerName).toBeUndefined();
+  expect(sale.items[0].note).toBeUndefined();
+  expect(() => buildSale({ ...input, cash: 34999 })).toThrow("belum cukup");
+  const transfer = buildSale({ ...input, method: "Transfer", accountId: account.id, settings, cash: 0 });
+  expect(transfer).toMatchObject({ method: "Transfer", cash: transfer.total, bankAccount: account });
 });
 it("trims an optional customer name and snapshots the selected transfer account", () => {
   expect(checkoutDetails("  Siti  ", "Tunai", defaults, "")).toEqual({

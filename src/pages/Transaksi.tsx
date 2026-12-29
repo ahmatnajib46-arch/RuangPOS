@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useData } from "../hooks/useData";
 import { voidSale } from "../lib/db";
-import { day, rupiah, type Sale } from "../lib/logic";
+import { day, matchSale, rupiah, type Sale } from "../lib/logic";
 import { Title } from "../components/Title";
 import { Receipt } from "../components/Receipt";
 import { ShiftControls } from "../components/ShiftControls";
@@ -19,7 +19,7 @@ export function Transaksi() {
     (s) =>
       (!from || day(new Date(s.date)) >= from) &&
       (!to || day(new Date(s.date)) <= to) &&
-      (s.customerName ?? "").toLocaleLowerCase("id-ID").includes(query.trim().toLocaleLowerCase("id-ID")),
+      matchSale(s, query),
   );
   function askVoid(s: Sale) {
     const closed = shifts.some(shift => shift.id === s.shiftId && shift.status === "closed");
@@ -39,7 +39,7 @@ export function Transaksi() {
         <div className="section-heading">
           <h2>Semua transaksi</h2>
           <div className="actions">
-            <input aria-label="Cari nama pembeli" placeholder="Cari nama pembeli..." value={query} onChange={e => setQuery(e.target.value)} />
+            <input aria-label="Cari transaksi" placeholder="Nama, meja, atau no. struk" value={query} onChange={e => setQuery(e.target.value)} />
             <input
               aria-label="Dari tanggal"
               type="date"

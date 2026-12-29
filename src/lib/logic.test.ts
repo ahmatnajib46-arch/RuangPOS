@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { totals, stats, series, validateBackup } from "./logic";
+import { totals, stats, series, validateBackup, matchSale } from "./logic";
 import { defaults } from "./db";
+it("finds a sale by name, table or receipt number", () => {
+  const sale = { id: "ab12cd34-ef", customerName: "Siti", tableNumber: "3" };
+  for (const q of ["", "sit", "3", "#AB12", "ab12cd34"]) expect(matchSale(sale, q)).toBe(true);
+  for (const q of ["budi", "4", "ab1"]) expect(matchSale(sale, q)).toBe(false);
+});
 describe("perhitungan Rupiah", () => {
   it("membulatkan pajak setelah diskon", () =>
     expect(

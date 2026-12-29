@@ -6,8 +6,9 @@ async function loadData() {
   return db.transaction("r", db.tables, async () => ({
     products: await db.products.toArray(),
     categories: await db.categories.toArray(),
-    sales: await db.sales.orderBy("date").reverse().toArray(),
-    shifts: await db.shifts.orderBy("openedAt").reverse().toArray(),
+    // Dibalik di memori: reverse() milik Dexie membaca baris demi baris.
+    sales: (await db.sales.orderBy("date").toArray()).reverse(),
+    shifts: (await db.shifts.orderBy("openedAt").toArray()).reverse(),
     settings: (await db.settings.get("store")) ?? defaults,
   }));
 }

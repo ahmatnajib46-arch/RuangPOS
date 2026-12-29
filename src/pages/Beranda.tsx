@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { syncConfig } from "../lib/sync";
 import { Delete, LockKeyhole, ShoppingBag } from "lucide-react";
 import { useData } from "../hooks/useData";
+import { exportBackup } from "../lib/backup";
 import { attemptUnlock, resetAllData, setupPin } from "../lib/db";
 import { cooldownSeconds, emptyAttempts, shouldSubmitPinOnEnter } from "../lib/pin";
 import { Modal } from "../components/Modal";
@@ -264,13 +265,16 @@ export function Beranda({ unlock }: { unlock: () => void }) {
               if (confirmation !== "HAPUS" || busy || resetWait) return;
               setBusy(true);
               try {
+                // Data tablet tidak bisa dipulihkan dari server, jadi cadangan wajib berhasil dulu.
+                if (!await exportBackup()) return;
                 await resetAllData();
                 setForgot(false);
                 setPin("");
                 setFirstPin(null);
                 setError("");
               } catch {
-                setError("Data gagal dihapus. Silakan coba lagi.");
+                setForgot(false);
+                setError("Cadangan atau penghapusan gagal. Data belum dihapus. Silakan coba lagi.");
               } finally {
                 setBusy(false);
               }
@@ -279,8 +283,8 @@ export function Beranda({ unlock }: { unlock: () => void }) {
             <p className="notice">
               PIN tidak dapat dipulihkan. Satu-satunya reset adalah menghapus
               SEMUA data usaha di perangkat ini, termasuk produk, transaksi, dan
-              pengaturan. Tindakan ini tidak dapat dibatalkan. Cadangan tidak
-              menyimpan PIN.
+              pengaturan. Sebelum dihapus, berkas cadangan diunduh otomatis;
+              impor berkas itu untuk memulihkan data. Cadangan tidak menyimpan PIN.
             </p>
             <label>
               Ketik HAPUS untuk menghapus semua data

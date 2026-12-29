@@ -118,6 +118,13 @@ export function totals(items: Line[], discount: number, rate: number) {
   const tax = Math.round(((subtotal - off) * Math.max(0, rate)) / 100);
   return { subtotal, discount: off, tax, total: subtotal - off + tax };
 }
+export function matchSale(sale: Pick<Sale, "id" | "customerName" | "tableNumber">, query: string) {
+  const q = query.trim().replace(/^#/, "").toLocaleLowerCase("id-ID");
+  return !q || (sale.customerName ?? "").toLocaleLowerCase("id-ID").includes(q) ||
+    sale.tableNumber?.toLocaleLowerCase("id-ID") === q ||
+    // Nomor struk minimal 4 huruf supaya nomor meja tidak ikut mencocokkan struk.
+    (q.length >= 4 && sale.id.toLocaleLowerCase("id-ID").startsWith(q));
+}
 export function stats(sales: Pick<Sale, "date" | "voided" | "total" | "items">[], date: string) {
   const rows = sales.filter((s) => !s.voided && day(new Date(s.date)) === date);
   const revenue = rows.reduce((s, r) => s + r.total, 0);
@@ -259,7 +266,7 @@ export function validateBackup(v: unknown): Backup {
         )) &&
         optionalText(t.tableNumber, 10) &&
         optionalText(t.voidReason, 200) &&
-        optionalText(t.voidedAt, 40) &&
+        (t.voidedAt === undefined || (typeof t.voidedAt === "string" && !isNaN(Date.parse(t.voidedAt)))) &&
         (t.bankAccount === undefined || validBankAccount(t.bankAccount)) &&
         (t.taxEnabled === undefined || typeof t.taxEnabled === "boolean") &&
         (t.shiftId === undefined || (typeof t.shiftId === "string" && t.shiftId.length > 0)) &&

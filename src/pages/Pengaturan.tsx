@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useData } from "../hooks/useData";
-import { ShoppingBag, X, Download, Upload, Sprout, Trash2 } from "lucide-react";
-import { db, defaults, seed, replaceData, resetAllData } from "../lib/db";
+import { ShoppingBag, X, Download, Upload, Trash2 } from "lucide-react";
+import { db, defaults, replaceData, resetAllData } from "../lib/db";
 import { PPN_RATE, validateBackup, type Settings } from "../lib/logic";
 import { Title } from "../components/Title";
 import { PaymentSettings } from "../components/PaymentSettings";
@@ -125,24 +125,6 @@ export function Pengaturan() {
               </label>
             </div>
             <LastBackup />
-          </section>
-          <section className="panel">
-            <h2>Mulai menjelajah</h2>
-            <p className="notice">
-              Coba produk dan transaksi contoh selama 30 hari. Data saat ini
-              akan diganti.
-            </p>
-            <button
-              onClick={async () => {
-                if (confirm("Ganti data saat ini dengan data contoh?")) {
-                  await seed();
-                  setForm(null);
-                  setMessage("Data contoh siap digunakan.");
-                }
-              }}
-            >
-              <Sprout size={17} /> Isi data contoh
-            </button>
           </section>
           <section className="panel danger-panel">
             <h2>Zona hati-hati</h2>

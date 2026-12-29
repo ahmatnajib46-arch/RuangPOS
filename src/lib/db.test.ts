@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { addCartLine } from "./options";
-import { db, attemptUnlock, closeShift, getBackup, openShift, replaceData, resetAllData, saveSale, seed, setupPin, voidSale } from "./db";
+import { db, attemptUnlock, closeShift, getBackup, openShift, replaceData, resetAllData, saveSale, setupPin, voidSale } from "./db";
 import { validateBackup, type Line, type Product, type Sale } from "./logic";
 
 const product = (id: string, stock: number | null): Omit<Product, "photo"> => ({
@@ -89,7 +89,7 @@ describe("closeShift", () => {
   });
 });
 
-describe("replaceData, getBackup and seed", () => {
+describe("replaceData and getBackup", () => {
   it("replaces data but keeps the device PIN and lastBackupAt", async () => {
     await setupPin("123456");
     const lastBackupAt = "2026-01-02T03:04:05.000Z";
@@ -111,14 +111,6 @@ describe("replaceData, getBackup and seed", () => {
     expect((await db.products.toArray()).map(p => p.id)).toEqual(["z"]);
     expect(await db.settings.get("store")).toMatchObject({ name: "Toko Lain", pin: before.pin, pinLock: before.pinLock, lastBackupAt });
     await expect(attemptUnlock("123456")).resolves.toBeUndefined();
-  });
-
-  it("refuses to seed over existing transactions", async () => {
-    const shift = await openShift(0, "Ani");
-    await saveSale(sale("s1", shift.id, [line("a", 1)]));
-    const before = await getBackup();
-    await expect(seed()).rejects.toThrow("transaksi");
-    expect(await getBackup()).toEqual(before);
   });
 });
 

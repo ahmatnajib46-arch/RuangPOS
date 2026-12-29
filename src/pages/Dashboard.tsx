@@ -12,7 +12,8 @@ import { LowStockWarning } from "../components/LowStockWarning";
 import { BackupReminder } from "../components/BackupReminder";
 
 export function Dashboard() {
-  const [date, setDate] = useState(day());
+  const [picked, setDate] = useState(""); // kosong = hari ini
+  const date = picked || day();
   const [period, setPeriod] = useState(7);
   const { sales, products, settings } = useData();
   const [exportOpen, setExportOpen] = useState(false);
@@ -36,7 +37,7 @@ export function Dashboard() {
           aria-label="Tanggal ringkasan"
           type="date"
           value={date}
-          onChange={(e) => setDate(e.target.value || day())}
+          onChange={(e) => setDate(e.target.value)}
         />
         </div>
       </Title>

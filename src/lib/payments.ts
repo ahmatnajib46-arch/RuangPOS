@@ -1,4 +1,4 @@
-import type { BankAccount, Settings } from "./logic";
+import { PPN_RATE, totals, type BankAccount, type Line, type Sale, type Settings } from "./logic";
 
 export function checkoutDetails(
   customerName: string,
@@ -22,4 +22,28 @@ export function checkoutDetails(
   }
   // Cadangan menolak nama kosong, jadi kolomnya dihilangkan.
   return { ...(name ? { customerName: name } : {}), ...(bankAccount ? { bankAccount } : {}) };
+}
+
+export function buildSale({ cart, discount, method, cash, customerName, tableNumber, accountId, settings, shiftId }: {
+  cart: Line[]; discount: number; method: string; cash: number; customerName: string;
+  tableNumber: string; accountId: string; settings: Settings; shiftId: string;
+}): Sale {
+  const details = checkoutDetails(customerName, method, settings, accountId);
+  const sum = totals(cart, discount, settings.taxEnabled ? PPN_RATE : 0);
+  if (method === "Tunai" && (!Number.isSafeInteger(cash) || cash < 0))
+    throw new Error("Uang diterima harus berupa Rupiah bulat.");
+  if (method === "Tunai" && cash < sum.total) throw new Error("Uang diterima belum cukup.");
+  return {
+    ...details,
+    shiftId,
+    taxEnabled: settings.taxEnabled,
+    id: crypto.randomUUID(),
+    date: new Date().toISOString(),
+    items: cart.map(i => ({ ...i, note: i.note?.trim() || undefined })),
+    tableNumber: tableNumber.trim() || undefined,
+    ...sum,
+    method,
+    cash: method === "Tunai" ? cash : sum.total,
+    voided: false,
+  };
 }

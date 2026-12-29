@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { db, openShift, closeShift, saveSale, voidSale, resetAllData, replaceData, getBackup, seed } from "./db";
+import { db, openShift, closeShift, saveSale, voidSale, resetAllData, replaceData, getBackup } from "./db";
 import { login, readSession, syncNow, syncState } from "./sync";
 
 const store = new Map<string, string>();
@@ -101,8 +101,9 @@ describe("sync", () => {
     expect(syncState().error).toContain("Masuk lagi");
   });
 
-  it("does not upload sample data", async () => {
-    await seed();
+  it("does not upload sample data left over from an older version", async () => {
+    await db.shifts.add({ id: "contoh", openedAt: new Date().toISOString(), openingCash: 0, status: "open", sample: true });
+    await db.sales.add({ id: "s-contoh", date: new Date().toISOString(), items: [], subtotal: 0, discount: 0, tax: 0, total: 0, method: "Tunai", cash: 0, voided: false, sample: true });
     await syncNow();
     expect(rows("sales")).toEqual([]);
     expect(rows("shifts")).toEqual([]);

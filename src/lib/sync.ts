@@ -131,18 +131,11 @@ async function upsert(table: string, rows: unknown[]) {
 async function upload() {
   const url = syncConfig()!.url;
   // shortcut: membaca seluruh data tiap putaran; pakai antrean kalau transaksi sudah puluhan ribu.
-  const [sales, shifts, products, categories, sent] = await Promise.all([
-    db.sales.toArray(), db.shifts.toArray(), db.products.toArray(), db.categories.toArray(), local.sent.toArray(),
-  ]);
+  const [sales, shifts, sent] = await Promise.all([db.sales.toArray(), db.shifts.toArray(), local.sent.toArray()]);
   const done = new Map(sent.map(s => [s.key, s.token]));
-  const names = new Map(categories.map(c => [c.id, c.name]));
   const tables = [
     ["shifts", shifts.filter(s => !s.sample).map(s => ({ row: shiftRow(s), token: s.status }))],
     ["sales", sales.filter(s => !s.sample).map(s => ({ row: saleRow(s), token: String(s.voided) }))],
-    ["products", products.map(p => {
-      const row = { id: p.id, name: p.name, category: names.get(p.category) ?? null, price: p.price, stock: p.stock, min_stock: p.minStock ?? null, active: p.active };
-      return { row, token: JSON.stringify(row) };
-    })],
   ] as const;
   for (const [table, all] of tables) {
     const pending = all.map(x => ({ ...x, key: `${url}|${table}:${x.row.id}` })).filter(x => done.get(x.key) !== x.token);

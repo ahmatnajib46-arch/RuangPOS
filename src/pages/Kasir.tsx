@@ -17,7 +17,7 @@ import { ProductCard } from "../components/ProductCard";
 import { CartPanel } from "../components/CartPanel";
 import { browseProducts, type ProductSort } from "../lib/catalog";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-import { checkoutDetails } from "../lib/payments";
+import { buildSale } from "../lib/payments";
 import { addCartLine, optionLine } from "../lib/options";
 import { OptionPicker } from "../components/OptionPicker";
 import { ShiftControls } from "../components/ShiftControls";
@@ -87,32 +87,15 @@ export function Kasir({ draft }: { draft: Draft }) {
     setError("");
     if (!cart.length) return;
     if (!activeShift) { setError("Buka shift sebelum menyimpan transaksi."); return; }
-    let details;
-    try { details = checkoutDetails(customerName, method, settings, accountId); }
-    catch (error) { setError((error as Error).message); return; }
-    if (method === "Tunai" && (!Number.isSafeInteger(cash) || cash < 0)) {
-      setError("Uang diterima harus berupa Rupiah bulat.");
-      return;
-    }
-    if (method === "Tunai" && cash < sum.total) {
-      setError("Uang diterima belum cukup.");
+    let s: Sale;
+    try {
+      s = buildSale({ cart, discount, method, cash, customerName, tableNumber, accountId, settings, shiftId: activeShift.id });
+    } catch (error) {
+      setError((error as Error).message);
       return;
     }
     setBusy(true);
     try {
-      const s: Sale = {
-        ...details,
-        shiftId: activeShift.id,
-        taxEnabled: settings.taxEnabled,
-        id: crypto.randomUUID(),
-        date: new Date().toISOString(),
-        items: cart.map(i => ({ ...i, note: i.note?.trim() || undefined })),
-        tableNumber: tableNumber.trim() || undefined,
-        ...sum,
-        method,
-        cash: method === "Tunai" ? cash : sum.total,
-        voided: false,
-      };
       await saveSale(s);
       setCartOpen(false);
       setReceipt(s);
