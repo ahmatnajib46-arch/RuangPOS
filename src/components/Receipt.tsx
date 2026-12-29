@@ -22,6 +22,10 @@ export function Receipt({
   const [kitchen, setKitchen] = useState(false);
   return (
     <Modal title="Detail transaksi" close={close}>
+      <div className="receipt-tools">
+        <p className="notice">Transaksi sudah tersimpan. Cetak dan kirim struk boleh dilewati.</p>
+        <button className="primary pay" onClick={close}>Selesai</button>
+      </div>
       <div className="payment-method receipt-tools">
         <button className={kitchen ? "" : "selected"} onClick={() => setKitchen(false)}>Struk pembeli</button>
         <button className={kitchen ? "selected" : ""} onClick={() => setKitchen(true)}>Pesanan bar & dapur</button>
