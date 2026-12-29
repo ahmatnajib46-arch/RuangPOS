@@ -17,9 +17,11 @@ Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak
 - Tanpa variabel `VITE_SUPABASE_*`, kasir berjalan seperti sebelumnya.
 - Belum diuji: akun tablet asli dan tablet fisik.
 
-## Audit 29 Desember 2026 (branch `audit-kasir`, belum di-deploy)
+## Audit 29 Desember 2026 (branch `audit-kasir`, sudah di-deploy)
 - Diperbaiki: isian rupiah bertitik, tombol Simpan, menu default "Semua", metode bayar kembali Tunai, nama pembeli opsional, salah akun saat login, pesan error, tanda batal setelah shift tutup.
-- Belum dijalankan di server: `supabase/migrations/20261229000000_batal_saja.sql`.
+- Sudah dijalankan di server: `supabase/migrations/20261229000000_batal_saja.sql`.
+- Audit kedua: menu Rp0, data contoh dihapus, "Lupa PIN" mencadangkan dulu, cari riwayat lewat meja/no. struk.
+- Kalau transaksi sudah puluhan ribu: muat riwayat di tablet perlu diringankan lagi (40.000 transaksi = 0,6 detik di laptop yang diperlambat 4x).
 - Sebelum jualan sungguhan: kosongkan data uji di server (lihat `PASANG-SERVER.md`) dan keluarkan akun tablet dari laptop.
 - Risiko tersisa: "Lupa PIN" menghapus semua data tablet, jadi simpan cadangan di luar tablet. Pembatalan shift lama tidak mengoreksi kas otomatis.
 - Branch `claude/great-euler-dvpggx` (bahan baku/HPP) belum digabung; data bahan dan resep belum ikut dikirim.
