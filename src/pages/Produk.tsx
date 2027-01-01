@@ -10,11 +10,13 @@ import { ProductImage } from "../components/ProductImage";
 import { resizePhoto } from "../lib/photos";
 import { validOptionGroups } from "../lib/options";
 import { OptionGroupsEditor } from "../components/OptionGroupsEditor";
+import { RecipeEditor } from "../components/RecipeEditor";
+import { portionCost, validRecipe } from "../lib/ingredients";
 import { StockReport } from "../components/StockReport";
 import { MoneyInput } from "../components/MoneyInput";
 
 export function Produk() {
-  const { products, categories } = useData();
+  const { products, categories, ingredients } = useData();
   const [edit, setEdit] = useState<Product | null>(null);
   const [originalStock, setOriginalStock] = useState<Product["stock"]>(null);
   const [cat, setCat] = useState("");
@@ -23,6 +25,10 @@ export function Produk() {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const [optionError, setOptionError] = useState("");
+  const hpp = (p: Product) => {
+    const cost = portionCost(p.recipe, ingredients);
+    return cost === undefined ? "—" : rupiah(cost);
+  };
   return (
     <>
       <Title title="Produk">
@@ -66,6 +72,7 @@ export function Produk() {
                 <th>Nama produk</th>
                 <th>Kategori</th>
                 <th>Harga</th>
+                <th>HPP</th>
                 <th>Stok</th>
                 <th>Status</th>
                 <th>Aksi</th>
@@ -92,6 +99,7 @@ export function Produk() {
                         "Lainnya"}
                     </td>
                     <td>{rupiah(p.price)}</td>
+                    <td>{hpp(p)}</td>
                     <td>{p.stock ?? "∞"}</td>
                     <td>
                       <span className={"status " + (!p.active ? "muted" : "")}>
@@ -153,6 +161,10 @@ export function Produk() {
               }
               if (!validOptionGroups(edit.optionGroups ?? [])) {
                 setOptionError("Lengkapi grup dan pilihan dengan nama unik serta selisih harga Rupiah bulat.");
+                return;
+              }
+              if (!validRecipe(edit.recipe ?? [])) {
+                setOptionError("Takaran resep harus bilangan bulat minimal 1, tanpa bahan ganda.");
                 return;
               }
               setOptionError("");
@@ -302,6 +314,7 @@ export function Produk() {
               Produk aktif
             </label>
             <OptionGroupsEditor groups={edit.optionGroups ?? []} change={optionGroups => { setEdit({ ...edit, optionGroups }); setOptionError(""); }} />
+            <RecipeEditor recipe={edit.recipe ?? []} ingredients={ingredients} change={recipe => { setEdit({ ...edit, recipe }); setOptionError(""); }} />
             {optionError && <p className="error" role="alert">{optionError}</p>}
             <button className="primary" disabled={photoBusy}>
               Simpan produk

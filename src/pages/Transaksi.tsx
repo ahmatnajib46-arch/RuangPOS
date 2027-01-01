@@ -24,7 +24,7 @@ export function Transaksi() {
   function askVoid(s: Sale) {
     const closed = shifts.some(shift => shift.id === s.shiftId && shift.status === "closed");
     const warning = closed ? "\nShift transaksi ini sudah ditutup. Kalau uang dikembalikan dari laci, tulis di catatan saat tutup shift." : "";
-    const reason = prompt("Batalkan transaksi? Stok akan dikembalikan." + warning + "\nAlasan pembatalan (wajib):");
+    const reason = prompt("Batalkan transaksi? Stok produk dan bahan akan dikembalikan." + warning + "\nAlasan pembatalan (wajib):");
     if (reason === null) return;
     if (!reason.trim()) return alert("Transaksi tidak dibatalkan: alasan wajib diisi.");
     void voidSale(s.id, reason.slice(0, 200));

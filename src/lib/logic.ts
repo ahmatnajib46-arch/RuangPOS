@@ -1,5 +1,6 @@
 import type { PinCredential, PinAttempts } from "./pin";
 import { validOptionGroups, validSelections, type OptionGroup, type SelectedOption } from "./options";
+import { validIngredient, validRecipe, type Ingredient, type RecipeItem } from "./ingredients";
 import { validShift, type Shift } from "./shifts";
 
 export interface Category {
@@ -18,6 +19,7 @@ export interface Product {
   photo?: Blob;
   optionGroups?: OptionGroup[];
   minStock?: number;
+  recipe?: RecipeItem[];
 }
 export interface Line {
   productId: string;
@@ -28,6 +30,8 @@ export interface Line {
   stockDeducted?: boolean;
   selectedOptions?: SelectedOption[];
   note?: string;
+  recipe?: RecipeItem[];
+  cost?: number;
 }
 export function stockAfterVoid(stock: number | null, item: Line) {
   return stock !== null && item.stockDeducted ? stock + item.qty : stock;
@@ -100,6 +104,7 @@ export interface Backup {
   categories: Category[];
   sales: Sale[];
   shifts?: Shift[];
+  ingredients?: Ingredient[];
   settings: Omit<Settings, "qris" | "pin" | "pinLock" | "lastBackupAt"> & { qris?: string };
 }
 export function withoutPin<T>(settings: T): Omit<T, "pin" | "pinLock"> {
@@ -257,6 +262,7 @@ export function validateBackup(v: unknown): Backup {
         (p.photo === undefined || validPhoto(p.photo)) &&
         (p.optionGroups === undefined || validOptionGroups(p.optionGroups)) &&
         (p.minStock === undefined || money(p.minStock)) &&
+        (p.recipe === undefined || validRecipe(p.recipe)) &&
         money(p.price) &&
         (p.stock === null || money(p.stock)),
     )
@@ -294,6 +300,8 @@ export function validateBackup(v: unknown): Backup {
             money(i.qty) &&
             optionalText(i.note, 100) &&
             (i.selectedOptions === undefined || validSelections(i.selectedOptions)) &&
+            (i.recipe === undefined || validRecipe(i.recipe)) &&
+            (i.cost === undefined || money(i.cost)) &&
             (i.stockDeducted === undefined ||
               typeof i.stockDeducted === "boolean") &&
             i.qty > 0,
@@ -301,6 +309,9 @@ export function validateBackup(v: unknown): Backup {
     )
   )
     throw new Error("Transaksi tidak valid.");
+  const ingredients = v.ingredients === undefined ? [] : v.ingredients;
+  if (!Array.isArray(ingredients) || !ingredients.every(validIngredient))
+    throw new Error("Bahan tidak valid.");
   const shifts = v.shifts === undefined ? [] : v.shifts;
   const sales = v.sales;
   if (!Array.isArray(shifts) || !shifts.every(validShift) || shifts.filter(s => s.status === "open").length > 1)
@@ -311,7 +322,7 @@ export function validateBackup(v: unknown): Backup {
   for (const shift of shifts)
     if (shift.summary?.saleIds.some(id => !sales.some(s => s.id === id && s.shiftId === shift.id)))
       throw new Error("Transaksi ringkasan shift tidak ditemukan.");
-  for (const list of [v.products, v.categories, v.sales, shifts])
+  for (const list of [v.products, v.categories, v.sales, shifts, ingredients])
     if (new Set(list.map((x: { id: string }) => x.id)).size !== list.length)
       throw new Error("ID duplikat dalam cadangan.");
   const { qris, ...settings } = withoutBackupMetadata(s);

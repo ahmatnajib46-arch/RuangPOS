@@ -132,10 +132,10 @@ export function Kasir({ draft }: { draft: Draft }) {
               </div>
               <button
                 className="sort-button"
-                onClick={() => setSort(sort === "default" ? "asc" : sort === "asc" ? "desc" : "default")}
+                onClick={() => setSort(sort === "default" ? "desc" : "default")}
               >
                 <ArrowDownAZ size={18} />
-                {sort === "default" ? "A–Z" : sort === "asc" ? "A–Z ↑" : "Z–A ↓"}
+                {sort === "desc" ? "Z–A" : category === "best" ? "Terlaris" : "A–Z"}
               </button>
             </div>
             <div className="chips">

@@ -4,6 +4,7 @@ import { ShoppingBag, X, Download, Upload, Trash2 } from "lucide-react";
 import { db, defaults, replaceData, resetAllData } from "../lib/db";
 import { DEFAULT_TAX_RATE, validateBackup, type Settings } from "../lib/logic";
 import { Title } from "../components/Title";
+import { IngredientsPanel } from "../components/IngredientsPanel";
 import { PaymentSettings } from "../components/PaymentSettings";
 import { PinSettings } from "../components/PinSettings";
 import { About } from "../components/About";
@@ -34,6 +35,7 @@ export function Pengaturan() {
   return (
     <>
       <Title title="Pengaturan" />
+      <IngredientsPanel />
       <div className="settings-grid">
         <section className="panel">
           <div className="section-heading">

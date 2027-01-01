@@ -127,6 +127,17 @@ describe("catatan pesanan", () => {
   });
 });
 
+it("deducts ingredients by recipe, records the cost, and restores them on void", async () => {
+  await db.ingredients.add({ id: "kopi", name: "Kopi", unit: "gram", buyPrice: 120000, buyQty: 1000, stock: 500, minStock: 0 });
+  await db.products.update("c", { recipe: [{ ingredientId: "kopi", qty: 18 }] });
+  const shift = await openShift(0, "Ani");
+  await saveSale(sale("s1", shift.id, [line("c", 2)]));
+  expect((await db.ingredients.get("kopi"))?.stock).toBe(464);
+  expect((await db.sales.get("s1"))?.items[0].cost).toBe(2160);
+  await voidSale("s1", "salah input");
+  expect((await db.ingredients.get("kopi"))?.stock).toBe(500);
+});
+
 it("keeps different notes on separate cart rows and never doubles identical rows", () => {
   const noted = { ...line("a", 1), note: "tanpa es" };
   expect(addCartLine([noted], line("a", 1), null)).toHaveLength(2);

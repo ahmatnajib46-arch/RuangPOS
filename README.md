@@ -31,4 +31,5 @@ npm run lint && npm run typecheck && npm test && npm run build
 - PIN mengunci layar, bukan mengenkripsi data.
 - Server bukan cadangan. Ekspor cadangan JSON secara berkala dan simpan di luar tablet. Cadangan berisi data pembeli, rekening, dan QRIS.
 - Data tersimpan per alamat situs. Sebelum pindah alamat, ekspor cadangan lalu impor di alamat baru.
+- HPP: bahan baku diisi di Pengaturan, takaran tiap menu di Produk → Edit. HPP = harga beli ÷ isi × takaran, sama untuk semua varian. Stok bahan boleh minus supaya kasir tidak terhenti. Bahan dan HPP tidak dikirim ke server.
 - Satu shift terbuka pada satu waktu. Kas seharusnya = modal awal + penjualan tunai yang tidak dibatalkan.

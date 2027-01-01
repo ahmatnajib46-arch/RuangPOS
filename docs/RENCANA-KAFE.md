@@ -24,12 +24,13 @@ Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak
 - Kalau transaksi sudah puluhan ribu: muat riwayat di tablet perlu diringankan lagi (40.000 transaksi = 0,6 detik di laptop yang diperlambat 4x).
 - Sebelum jualan sungguhan: kosongkan data uji di server (lihat `PASANG-SERVER.md`) dan keluarkan akun tablet dari laptop.
 - Risiko tersisa: "Lupa PIN" menghapus semua data tablet, jadi simpan cadangan di luar tablet. Pembatalan shift lama tidak mengoreksi kas otomatis.
-- Branch `claude/great-euler-dvpggx` (bahan baku/HPP) belum digabung; data bahan dan resep belum ikut dikirim.
+- Data bahan, resep, dan HPP tidak ikut dikirim ke server.
 
 ## Tahap 3
 - Selesai (sudah di-deploy): tarif pajak dipilih 1–10% di Pengaturan, sakelar tetap mati. Struk lama tetap PPN 11%.
 - Selesai (sudah di-deploy): tampilan mengikuti Design System Selasar (hijau, emas, krem, logo), kasir muat dalam satu layar tablet, kembalian tampil besar di struk.
 - 1 Januari 2027: situs pindah ke Cloudflare Pages (https://ruangpos-cafe-selasar.pages.dev). Lencana "Powered by Netlify" menutupi tombol Simpan dan ikut di cetak struk. Situs Netlify sudah dinonaktifkan (tidak dihapus).
+- Selesai (belum di-deploy): bahan baku, resep, HPP, dan laba kotor (dari branch `claude/great-euler-dvpggx`); menu di kasir urut abjad.
 - Belum: penyempurnaan dari pengalaman kasir.
 
 ## Belum diketahui
