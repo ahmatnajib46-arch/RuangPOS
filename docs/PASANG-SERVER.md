@@ -56,13 +56,19 @@ Coba di komputer sendiri: `cp .env.example .env.local`, lalu `npm ci && npm run 
 Buka `https://ALAMAT-SITUS-ANDA/pantau` → masuk dengan akun **pemilik** → simpan ke layar utama sebagai penanda.
 
 ## 7. Cek bahwa semuanya jalan
+**Sebelum transaksi coba:** isi menu dulu, lalu **Pengaturan → Backup sekarang**. Cadangan ini berisi menu tanpa transaksi coba.
+
 1. Tablet: buka shift, buat satu transaksi. HP: tekan **Muat ulang**, omzet bertambah (paling lama sekitar 30 detik).
 2. Matikan internet tablet, buat transaksi lagi: kasir tetap jalan. Nyalakan lagi: transaksi muncul di HP.
 3. Batalkan satu transaksi dengan alasan: muncul di "Transaksi dibatalkan".
 4. Tutup shift dengan uang fisik yang sengaja beda: selisih muncul di "Kas per shift".
 
-Transaksi uji ini akan tetap ada di riwayat server. Untuk mengosongkannya sebelum mulai jualan, jalankan di SQL Editor (**hanya sebelum ada data asli**):
-`truncate public.sales, public.shifts, public.products, public.sync_status;`
+Transaksi uji ini tersimpan di tablet **dan** di server. Bersihkan keduanya sebelum mulai jualan (**hanya sebelum ada data asli**):
+
+1. Tablet: **Pengaturan → Hapus semua data**. Menu dan PIN ikut terhapus.
+2. Buat PIN baru, lalu **Pengaturan → Impor cadangan JSON** dan pilih cadangan tadi. Menu kembali tanpa transaksi coba.
+3. Server: jalankan di SQL Editor:
+   `truncate public.sales, public.shifts, public.products, public.sync_status;`
 
 ## Perlu diketahui
 - Yang dikirim: transaksi (nomor meja, catatan, alasan batal) dan shift (termasuk nama kasir). PIN, QRIS, rekening, dan nama pelanggan **tidak** dikirim.

@@ -80,6 +80,8 @@ it("builds the saved sale: cash, change and non-cash amounts", () => {
   expect(() => buildSale({ ...input, cash: 34999 })).toThrow("belum cukup");
   const transfer = buildSale({ ...input, method: "Transfer", accountId: account.id, settings, cash: 0 });
   expect(transfer).toMatchObject({ method: "Transfer", cash: transfer.total, bankAccount: account });
+  const taxed = buildSale({ ...input, settings: { ...defaults, taxEnabled: true, taxRate: 5 } });
+  expect(taxed).toMatchObject({ tax: 1750, total: 36750, taxEnabled: true, taxRate: 5 });
 });
 it("trims an optional customer name and snapshots the selected transfer account", () => {
   expect(checkoutDetails("  Siti  ", "Tunai", defaults, "")).toEqual({
@@ -141,6 +143,9 @@ it("rejects malformed payment settings and sale metadata", () => {
   for (const extra of [
     { taxEnabled: "yes" },
     { taxPercent: -1 },
+    { taxRate: 0 },
+    { taxRate: 11 },
+    { taxRate: 2.5 },
     { qris: {} },
     { qris: "data:image/png;base64,YWJj" },
     { qris: "data:text/html;base64,YWJj" },

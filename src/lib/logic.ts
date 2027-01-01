@@ -222,10 +222,12 @@ export function validateBackup(v: unknown): Backup {
     ![s.name, s.address, s.phone, s.footer].every(
       (x) => typeof x === "string",
     ) ||
-    [s.tax, s.taxPercent, s.taxRate].some(rate =>
+    [s.tax, s.taxPercent].some(rate =>
       rate !== undefined &&
       (typeof rate !== "number" || !Number.isFinite(rate) || rate < 0 || rate > 100),
     ) ||
+    // Hanya tarif yang ada di pilihan Pengaturan; selain itu layar dan kasir bisa beda.
+    (s.taxRate !== undefined && !(Number.isInteger(s.taxRate) && Number(s.taxRate) >= 1 && Number(s.taxRate) <= 10)) ||
     (s.taxEnabled !== undefined && typeof s.taxEnabled !== "boolean") ||
     (s.receiptPaper !== undefined && !["58", "80", "a4"].includes(s.receiptPaper as string)) ||
     (s.qris !== undefined && !validPhoto(s.qris, true)) ||

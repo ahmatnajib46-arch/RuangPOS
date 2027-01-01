@@ -1,5 +1,6 @@
 // Halaman pemilik (HP): hanya membaca dari server, tidak memakai data lokal.
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
 import { api, login, logout, readSession } from "../lib/sync";
 import { day, rupiah, stats, type Line } from "../lib/logic";
 import { LoginForm } from "../components/LoginForm";
@@ -40,10 +41,14 @@ export function Pantau() {
   return (
     <main className="pantau">
       <Title eyebrow="PANTAU DARI HP" title="Penjualan kafe">
-        {signedIn && <div className="actions">
-          <button onClick={() => void refresh()}>Muat ulang</button>
-          <button onClick={() => { logout(SLOT); setSignedIn(false); setData(undefined); setError(""); }}>Keluar</button>
-        </div>}
+        <div className="actions">
+          {/* Selama halaman ini terbuka di tablet, kiriman berhenti; jalan pulang harus selalu ada. */}
+          <Link to="/">Kembali ke kasir</Link>
+          {signedIn && <>
+            <button onClick={() => void refresh()}>Muat ulang</button>
+            <button onClick={() => { logout(SLOT); setSignedIn(false); setData(undefined); setError(""); }}>Keluar</button>
+          </>}
+        </div>
       </Title>
       {!signedIn && <section className="panel">
         <h2>Masuk sebagai pemilik</h2>

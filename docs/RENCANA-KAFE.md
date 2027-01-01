@@ -27,7 +27,7 @@ Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak
 - Branch `claude/great-euler-dvpggx` (bahan baku/HPP) belum digabung; data bahan dan resep belum ikut dikirim.
 
 ## Tahap 3
-- Selesai (belum di-deploy): tarif pajak dipilih 1–10% di Pengaturan, sakelar tetap mati. Struk lama tetap PPN 11%.
+- Selesai (sudah di-deploy): tarif pajak dipilih 1–10% di Pengaturan, sakelar tetap mati. Struk lama tetap PPN 11%.
 - Belum: penyempurnaan dari pengalaman kasir.
 
 ## Belum diketahui
