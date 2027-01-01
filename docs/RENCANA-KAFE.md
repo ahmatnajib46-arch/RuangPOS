@@ -30,7 +30,7 @@ Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak
 - Selesai (sudah di-deploy): tarif pajak dipilih 1–10% di Pengaturan, sakelar tetap mati. Struk lama tetap PPN 11%.
 - Selesai (sudah di-deploy): tampilan mengikuti Design System Selasar (hijau, emas, krem, logo), kasir muat dalam satu layar tablet, kembalian tampil besar di struk.
 - 1 Januari 2027: situs pindah ke Cloudflare Pages (https://ruangpos-cafe-selasar.pages.dev). Lencana "Powered by Netlify" menutupi tombol Simpan dan ikut di cetak struk. Situs Netlify sudah dinonaktifkan (tidak dihapus).
-- Selesai (belum di-deploy): bahan baku, resep, HPP, dan laba kotor (dari branch `claude/great-euler-dvpggx`); menu di kasir urut abjad.
+- Selesai (sudah di-deploy): bahan baku, resep, HPP, dan laba kotor (dari branch `claude/great-euler-dvpggx`); menu di kasir urut abjad.
 - Belum: penyempurnaan dari pengalaman kasir.
 
 ## Belum diketahui
