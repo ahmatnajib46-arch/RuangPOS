@@ -4,7 +4,7 @@ Kasir berbasis web untuk satu tablet Android. Jalan tanpa internet; data disimpa
 
 Dikembangkan dari [RuangPOS karya iffatazriel](https://github.com/iffatazriel/RuangPOS) dengan lisensi [AGPL-3.0](LICENSE). Versi yang diubah ini memakai lisensi yang sama.
 
-- Situs: https://ruangpos-cafe-selasar.netlify.app
+- Situs: https://ruangpos-cafe-selasar.pages.dev
 - Rencana dan keputusan: [docs/RENCANA-KAFE.md](docs/RENCANA-KAFE.md)
 - Server, akun, dan pemasangan: [docs/PASANG-SERVER.md](docs/PASANG-SERVER.md)
 

@@ -42,7 +42,15 @@ Contohnya ada di berkas `.env.example`:
 
 **Jangan pernah** memakai kunci `secret` atau `service_role`.
 
-Situs berjalan di Netlify, proyek `ruangpos-cafe-selasar`: https://ruangpos-cafe-selasar.netlify.app. Dua variabel di atas diisi di **Project configuration → Environment variables**. Mengubah variabel selalu perlu deploy ulang. (Vercel paket Hobby tidak boleh dipakai untuk usaha.)
+Situs berjalan di Cloudflare Pages, proyek `ruangpos-cafe-selasar`: https://ruangpos-cafe-selasar.pages.dev. Aplikasi dibangun di laptop lalu diunggah, jadi dua variabel di atas dibaca dari `.env.local` saat build:
+
+```sh
+npx wrangler login   # sekali saja
+npm run build
+npx wrangler pages deploy dist --project-name ruangpos-cafe-selasar --branch main
+```
+
+`git push` tidak mengubah situs. (Netlify ditinggalkan karena paket gratisnya menempelkan lencana yang menutupi tombol Simpan. Vercel paket Hobby tidak boleh dipakai untuk usaha.)
 
 Coba di komputer sendiri: `cp .env.example .env.local`, lalu `npm ci && npm run dev`.
 

@@ -10,7 +10,7 @@
 ## Tahap 1 (selesai)
 Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak pesanan bar/dapur, alasan wajib saat batal.
 
-## Tahap 2 (terpasang di Netlify): pantau dari HP
+## Tahap 2 (terpasang): pantau dari HP
 - Supabase `ruangpos-cafe-selasar`, data satu arah tablet ke server. Skema dan aturan akses: `supabase/migrations/`. Cara pasang: `docs/PASANG-SERVER.md`.
 - Halaman `/pantau` (login pemilik): omzet hari ini, menu terlaris, transaksi batal, selisih kas, waktu kiriman terakhir.
 - Akses dibatasi daftar `akses`; tidak ada yang bisa menghapus lewat API. PIN, QRIS, rekening, foto, dan nama pelanggan tidak dikirim.
@@ -28,7 +28,8 @@ Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak
 
 ## Tahap 3
 - Selesai (sudah di-deploy): tarif pajak dipilih 1–10% di Pengaturan, sakelar tetap mati. Struk lama tetap PPN 11%.
-- Selesai (belum di-deploy): tampilan mengikuti Design System Selasar (hijau, emas, krem, logo), kasir muat dalam satu layar tablet, kembalian tampil besar di struk.
+- Selesai (sudah di-deploy): tampilan mengikuti Design System Selasar (hijau, emas, krem, logo), kasir muat dalam satu layar tablet, kembalian tampil besar di struk.
+- 1 Januari 2027: situs pindah ke Cloudflare Pages (https://ruangpos-cafe-selasar.pages.dev). Lencana "Powered by Netlify" menutupi tombol Simpan dan ikut di cetak struk.
 - Belum: penyempurnaan dari pengalaman kasir.
 
 ## Belum diketahui
