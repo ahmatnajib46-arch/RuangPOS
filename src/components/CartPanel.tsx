@@ -87,10 +87,7 @@ export function CartPanel({
       aria-modal={modal || undefined}
     >
       <div className="section-heading">
-        <div>
-          <p className="eyebrow">RUANG PESANAN</p>
-          <h2>Pesanan baru</h2>
-        </div>
+        <h2>Pesanan baru</h2>
         <button
           className="icon-button close-cart"
           aria-label="Tutup keranjang"
@@ -101,22 +98,22 @@ export function CartPanel({
         <span className="pill">{cart.reduce((s, i) => s + i.qty, 0)} item</span>
       </div>
       <div className="cart-who">
-      <label>Nama pembeli (opsional)
-        <input maxLength={60} value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Nama pembeli" autoComplete="name" />
+      <label>Nama
+        <input maxLength={60} value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Opsional" autoComplete="name" />
       </label>
-      <label>Nomor meja
-        <input maxLength={10} value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="Kosong = bawa pulang" />
+      <label>Meja
+        <input maxLength={10} value={tableNumber} onChange={e => setTableNumber(e.target.value)} placeholder="Bawa pulang" />
       </label>
       </div>
       <div className="cart-items">
         {cart.length ? (
           cart.map((i, index) => (
             <div className="cart-item" key={index}>
-              <span className="product-emoji">{i.emoji}</span>
               <div>
                 <strong>{i.name}</strong>
                 {!!i.selectedOptions?.length && <small>{optionText(i)}</small>}
-                <small>{rupiah(i.price)}</small>
+                {i.qty > 1 && <small>@ {rupiah(i.price)}</small>}
+                <div className="line-row">
                 <div className="quantity">
                   <button
                     aria-label={"Kurangi " + i.name}
@@ -128,14 +125,14 @@ export function CartPanel({
                       )
                     }
                   >
-                    <Minus size={13} />
+                    <Minus size={16} />
                   </button>
-                  {i.qty}
+                  <span>{i.qty}</span>
                   <button
                     aria-label={"Tambah " + i.name}
                     onClick={() => increment(i)}
                   >
-                    <Plus size={13} />
+                    <Plus size={16} />
                   </button>
                   <button
                     aria-label={"Hapus " + i.name}
@@ -143,19 +140,20 @@ export function CartPanel({
                       setCart((c) => c.filter((_, n) => n !== index))
                     }
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={16} />
                   </button>
                 </div>
                 <input
                   className="line-note"
                   aria-label={"Catatan " + i.name}
-                  placeholder="Catatan, mis. tanpa es"
+                  placeholder="Catatan"
                   maxLength={100}
                   value={i.note ?? ""}
                   onChange={(e) =>
                     setCart((c) => c.map((x, n) => n === index ? { ...x, note: e.target.value || undefined } : x))
                   }
                 />
+                </div>
               </div>
               <b>{rupiah(i.price * i.qty)}</b>
             </div>
@@ -169,10 +167,10 @@ export function CartPanel({
         )}
       </div>
       <div className="totals">
-        <p>
+        {sum.total !== sum.subtotal && <p>
           <span>Subtotal</span>
           <b>{rupiah(sum.subtotal)}</b>
-        </p>
+        </p>}
         <label>
           Diskon (Rp)
           <MoneyInput
@@ -187,7 +185,7 @@ export function CartPanel({
           <b>{rupiah(sum.tax)}</b>
         </p>}
         <p className="grand-total">
-          <span>Total pembayaran</span>
+          <span>Total</span>
           <b>{rupiah(sum.total)}</b>
         </p>
       </div>

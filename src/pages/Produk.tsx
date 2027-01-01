@@ -25,7 +25,7 @@ export function Produk() {
   const [optionError, setOptionError] = useState("");
   return (
     <>
-      <Title eyebrow="KELOLA YANG ANDA TAWARKAN" title="Produk">
+      <Title title="Produk">
         <div className="actions">
           <button onClick={() => setManage(true)}>Kelola kategori</button>
           <button

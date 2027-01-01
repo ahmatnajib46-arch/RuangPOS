@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useData } from "../hooks/useData";
-import { ReceiptText, Wallet, ShoppingCart, Boxes, Sprout } from "lucide-react";
+import { ReceiptText, Wallet, ShoppingCart, Boxes } from "lucide-react";
 import { ReportExport } from "../components/ReportExport";
 import { day, rupiah, stats, series } from "../lib/logic";
 import { Title } from "../components/Title";
@@ -27,10 +27,7 @@ export function Dashboard() {
   ] as const;
   return (
     <>
-      <Title
-        eyebrow="SELAMAT DATANG DI RUANG USAHA ANDA"
-        title="Ringkasan usaha"
-      >
+      <Title title="Ringkasan">
         <div className="actions">
         <button onClick={() => setExportOpen(true)}>Export</button>
         <input
@@ -41,10 +38,6 @@ export function Dashboard() {
         />
         </div>
       </Title>
-      <div className="intro-line">
-        <span>Setiap transaksi, satu langkah lebih maju.</span>
-        <span className="subtle">Semua dalam satu ruang.</span>
-      </div>
       <BackupReminder />
       <div className="stats">
         {cards.map(([label, value, Icon], i) => (
@@ -66,10 +59,6 @@ export function Dashboard() {
         </div>
       )}
       <LowStockWarning />
-      <div className="bottom-note">
-        <Sprout size={16} /> Usaha Anda, data Anda. Tersimpan aman di perangkat
-        ini.
-      </div>
       {exportOpen && <ReportExport date={date} sales={sales} storeName={settings.name} close={() => setExportOpen(false)} />}
     </>
   );

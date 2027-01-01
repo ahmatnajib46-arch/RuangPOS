@@ -23,8 +23,13 @@ export function Receipt({
   return (
     <Modal title="Detail transaksi" close={close}>
       <div className="receipt-tools">
-        <p className="notice">Transaksi sudah tersimpan. Cetak dan kirim struk boleh dilewati.</p>
-        <button className="primary pay" onClick={close}>Selesai</button>
+        {s.method === "Tunai" && !s.voided && <p className="change-due">Kembalian <b>{rupiah(Math.max(0, s.cash - s.total))}</b></p>}
+        <div className="receipt-actions">
+          <button className="primary pay" onClick={close}>Selesai</button>
+          <button className="pay" onClick={() => window.print()}>
+            <Printer size={17} /> {kitchen ? "Cetak pesanan" : "Cetak struk"}
+          </button>
+        </div>
       </div>
       <div className="payment-method receipt-tools">
         <button className={kitchen ? "" : "selected"} onClick={() => setKitchen(false)}>Struk pembeli</button>
@@ -90,9 +95,6 @@ export function Receipt({
         <small>RuangPOS · Kasir lokal untuk usaha Anda</small>
         </>}
       </ReceiptPaper>
-      <button className="primary pay" onClick={() => window.print()}>
-        <Printer size={17} /> {kitchen ? "Cetak pesanan" : "Cetak struk"}
-      </button>
       <div className="receipt-tools form-grid">
         <label>Nomor WhatsApp (opsional)<input type="tel" inputMode="tel" value={phone} onChange={e => { setPhone(e.target.value); setError(""); }} placeholder="081234567890" autoComplete="tel" /></label>
         <small className="notice">Tanpa nomor, pilih penerima di WhatsApp. Struk hanya dibagikan saat Anda menekan Kirim WA.</small>

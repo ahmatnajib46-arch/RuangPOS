@@ -10,10 +10,10 @@ it("applies each theme and its matching browser theme color", () => {
   });
   applyTheme("dark");
   expect(dataset.theme).toBe("dark");
-  expect(setAttribute).toHaveBeenLastCalledWith("content", "#212121");
+  expect(setAttribute).toHaveBeenLastCalledWith("content", "#081f1a");
   applyTheme("light");
   expect(dataset.theme).toBe("light");
-  expect(setAttribute).toHaveBeenLastCalledWith("content", "#f4f6fb");
+  expect(setAttribute).toHaveBeenLastCalledWith("content", "#0c2e27");
 });
 it("defaults to light and only restores an explicit dark preference", () => {
   for (const value of [null, "light", "unknown"]) {

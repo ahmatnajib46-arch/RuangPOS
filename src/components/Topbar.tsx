@@ -1,20 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { LockKeyhole, Search, ShoppingBag, X } from "lucide-react";
+import { LockKeyhole, Search, X } from "lucide-react";
 import { Navigation } from "./Navigation";
 import { ThemeToggle } from "./ThemeToggle";
-export function Topbar({ name, lock }: { name?: string; lock: () => void }) {
+export function Topbar({ lock }: { lock: () => void }) {
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
   return (
     <header className="topbar">
       <Link className="brand" to="/">
-        <span className="logo">
-          <ShoppingBag size={23} strokeWidth={2.5} />
-        </span>
-        Ruang<span>POS</span>
-        <span className="brand-dot" />
+        <img src="/monogram.png" alt="" />
+        <span>Selasar Talang</span>
       </Link>
       <div className="topbar-right">
         <Navigation />
@@ -28,21 +25,6 @@ export function Topbar({ name, lock }: { name?: string; lock: () => void }) {
           </button>
           <ThemeToggle />
           <button className="icon-button" aria-label="Kunci" title="Kunci" onClick={lock}><LockKeyhole size={18} /></button>
-          <div className="store-profile">
-            <span className="avatar">
-              {(name ?? "Usaha Anda")
-                .split(" ")
-                .slice(0, 2)
-                .map((w) => w[0])
-                .join("")}
-            </span>
-            <div>
-              <strong>{name ?? "Usaha Anda"}</strong>
-              <small>
-                <span className="online" /> Tersimpan lokal
-              </small>
-            </div>
-          </div>
         </div>
       </div>
       {searchOpen && (

@@ -33,7 +33,7 @@ export function Pengaturan() {
   }
   return (
     <>
-      <Title eyebrow="SESUAIKAN RUANG ANDA" title="Pengaturan" />
+      <Title title="Pengaturan" />
       <div className="settings-grid">
         <section className="panel">
           <div className="section-heading">

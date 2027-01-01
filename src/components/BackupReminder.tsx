@@ -17,7 +17,7 @@ export function BackupReminder() {
   }, []);
   if (dismissed === day(now) || !shouldRemindBackup(now, settings.lastBackupAt, sales.length > 0)) return null;
   return <section className="panel backup-reminder" aria-label="Pengingat backup">
-    <div><h2>Jangan lupa cadangkan data usaha</h2><LastBackup /><p className="notice">Simpan cadangan JSON secara berkala agar data dapat dipulihkan jika perangkat atau data browser hilang.</p></div>
+    <div><h2>Jangan lupa cadangkan data usaha</h2><LastBackup /><p className="notice">Simpan cadangan supaya data bisa dipulihkan kalau tablet rusak atau hilang.</p></div>
     <div className="actions"><BackupButton /><button onClick={() => {
       const today = day(new Date());
       setDismissed(today);

@@ -9,13 +9,13 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       manifest: {
-        name: "RuangPOS — Kasir UMKM",
-        short_name: "RuangPOS",
+        name: "Kasir Selasar Talang",
+        short_name: "Kasir Selasar",
         lang: "id",
         start_url: "/",
         display: "standalone",
-        background_color: "#f4f6fb",
-        theme_color: "#f4f6fb",
+        background_color: "#0c2e27",
+        theme_color: "#0c2e27",
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           {

@@ -28,6 +28,7 @@ Keranjang tersimpan walau aplikasi tertutup, nomor meja, catatan per menu, cetak
 
 ## Tahap 3
 - Selesai (sudah di-deploy): tarif pajak dipilih 1–10% di Pengaturan, sakelar tetap mati. Struk lama tetap PPN 11%.
+- Selesai (belum di-deploy): tampilan mengikuti Design System Selasar (hijau, emas, krem, logo), kasir muat dalam satu layar tablet, kembalian tampil besar di struk.
 - Belum: penyempurnaan dari pengalaman kasir.
 
 ## Belum diketahui

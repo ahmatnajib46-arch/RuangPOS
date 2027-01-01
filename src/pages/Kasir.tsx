@@ -35,7 +35,7 @@ export function Kasir({ draft }: { draft: Draft }) {
   const [selectedCategory, setCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<ProductSort>("default");
   const [cartOpen, setCartOpen] = useState(false);
-  const smallScreen = useMediaQuery("(max-width: 1279px)");
+  const smallScreen = useMediaQuery("(max-width: 999px)");
   // Default "Semua": menu yang belum pernah terjual tidak boleh terlihat hilang.
   const category = selectedCategory ?? "";
   const incomingQuery = params.get("q");
@@ -119,85 +119,31 @@ export function Kasir({ draft }: { draft: Draft }) {
       ) : (
         <div className={"cashier-layout" + (cartOpen ? " drawer-open" : "")}>
           <section className="catalog">
-            <div className="catalog-heading">
-              <div>
-                <p className="eyebrow">MENU PILIHAN UNTUK PELANGGAN ANDA</p>
-                <h1>Kategori</h1>
-                <p>Temukan favorit, ciptakan momen nikmat.</p>
-              </div>
+            <h1 className="sr-only">Kasir</h1>
+            <div className="catalog-tools">
               <div className="search product-search">
                 <Search size={18} />
                 <input
                   aria-label="Cari di kasir"
-                  placeholder="Cari menu favorit..."
+                  placeholder="Cari menu..."
                   value={query ?? params.get("q") ?? ""}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                <kbd>⌕</kbd>
-              </div>
-            </div>
-            <div className="chips">
-              <button
-                className={category === "best" ? "selected" : ""}
-                onClick={() => setCategory("best")}
-              >
-                <span className="category-icon">⭐</span>Terlaris
-              </button>
-              <button
-                className={!category ? "selected" : ""}
-                onClick={() => setCategory("")}
-              >
-                <span className="category-icon">🍽</span>Semua
-              </button>
-              {categories.map((c, i) => (
-                <button
-                  className={category === c.id ? "selected" : ""}
-                  key={c.id}
-                  onClick={() => setCategory(c.id)}
-                >
-                  <span className="category-icon">
-                    {products.find((p) => p.category === c.id)?.emoji ??
-                      ["☕", "🍵", "🍛", "🍞"][i % 4]}
-                  </span>
-                  {c.name}
-                </button>
-              ))}
-            </div>
-            <div className="catalog-section-heading">
-              <div>
-                <h2>
-                  {category === "best"
-                    ? "Favorit pelanggan"
-                    : category
-                      ? categories.find((c) => c.id === category)?.name
-                      : "Semua menu"}
-                  <span className="catalog-count">{visible.length} menu</span>
-                </h2>
-                <p>
-                  {category === "best"
-                    ? "Pilihan paling dicintai dalam 30 hari terakhir."
-                    : "Setiap sajian punya cerita. Pilih yang paling Anda suka."}
-                </p>
               </div>
               <button
                 className="sort-button"
-                onClick={() =>
-                  setSort(
-                    sort === "default"
-                      ? "asc"
-                      : sort === "asc"
-                        ? "desc"
-                        : "default",
-                  )
-                }
+                onClick={() => setSort(sort === "default" ? "asc" : sort === "asc" ? "desc" : "default")}
               >
-                <ArrowDownAZ size={16} />
-                {sort === "default"
-                  ? "A–Z"
-                  : sort === "asc"
-                    ? "A–Z ↑"
-                    : "Z–A ↓"}
+                <ArrowDownAZ size={18} />
+                {sort === "default" ? "A–Z" : sort === "asc" ? "A–Z ↑" : "Z–A ↓"}
               </button>
+            </div>
+            <div className="chips">
+              <button className={!category ? "selected" : ""} onClick={() => setCategory("")}>Semua</button>
+              {categories.map((c) => (
+                <button className={category === c.id ? "selected" : ""} key={c.id} onClick={() => setCategory(c.id)}>{c.name}</button>
+              ))}
+              <button className={category === "best" ? "selected" : ""} onClick={() => setCategory("best")}>Terlaris 30 hari</button>
             </div>
             <div className="product-grid">
               {visible.map((p) => (

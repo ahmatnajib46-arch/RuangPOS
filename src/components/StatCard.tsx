@@ -1,4 +1,4 @@
-import { ArrowUpRight, type LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 export function StatCard({
   label,
   value,
@@ -16,7 +16,6 @@ export function StatCard({
         <span className="icon-badge">
           <Icon size={21} />
         </span>
-        <ArrowUpRight size={18} />
       </div>
       <p>{label}</p>
       <strong>{value}</strong>

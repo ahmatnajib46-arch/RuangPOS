@@ -31,7 +31,7 @@ export function Transaksi() {
   }
   return (
     <>
-      <Title eyebrow="CATATAN SETIAP LANGKAH USAHA" title="Riwayat transaksi">
+      <Title title="Riwayat transaksi">
         <span className="pill">{filtered.length} transaksi</span>
       </Title>
       <ShiftControls allowOpen={false} />

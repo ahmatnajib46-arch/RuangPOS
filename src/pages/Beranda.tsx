@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { syncConfig } from "../lib/sync";
-import { Delete, LockKeyhole, ShoppingBag } from "lucide-react";
+import { Delete, LockKeyhole } from "lucide-react";
 import { useData } from "../hooks/useData";
 import { exportBackup } from "../lib/backup";
 import { attemptUnlock, resetAllData, setupPin } from "../lib/db";
+import { day } from "../lib/logic";
 import { cooldownSeconds, emptyAttempts, shouldSubmitPinOnEnter } from "../lib/pin";
 import { Modal } from "../components/Modal";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -66,24 +67,9 @@ export function Beranda({ unlock }: { unlock: () => void }) {
           : "Selamat malam";
   return (
     <div className="welcome">
-      <header className="welcome-nav">
-        <div className="brand">
-          <ShoppingBag /> Ruang<span>POS</span>
-        </div>
-        <ThemeToggle />
-      </header>
-      <main className="welcome-grid">
-        <section className="welcome-copy">
-          <p className="eyebrow">RUANG UNTUK USAHA ANDA</p>
-          <h1>
-            {greeting},<br />
-            {settings.name}.
-          </h1>
-          <p>
-            Satu langkah kecil hari ini,
-            <br />
-            cerita besar untuk usaha Anda.
-          </p>
+      <section className="welcome-copy">
+          <img src="/logo-selasar.png" alt="Selasar Talang. Melangkah, singgah, kembali." />
+          <h1>{greeting}</h1>
           <time dateTime={now.toISOString()}>
             {now.toLocaleDateString("id-ID", {
               weekday: "long",
@@ -101,7 +87,9 @@ export function Beranda({ unlock }: { unlock: () => void }) {
           {syncConfig()
             ? <small>Kasir tetap jalan tanpa internet. <Link to="/pantau">Saya pemilik: pantau penjualan</Link></small>
             : <small>Data tetap di perangkat ini. Tanpa akun, tanpa server.</small>}
-        </section>
+      </section>
+      <main className="welcome-grid">
+        <ThemeToggle />
         <section className="panel pin-card">
           <span className="pin-badge">
             <LockKeyhole />
@@ -115,7 +103,7 @@ export function Beranda({ unlock }: { unlock: () => void }) {
           </h2>
           <p>
             {creating
-              ? "Lindungi ruang usaha Anda dengan PIN 6 digit."
+              ? "Lindungi kasir dengan PIN 6 digit."
               : "Masukkan PIN untuk membuka kasir."}
           </p>
           <form
@@ -226,7 +214,7 @@ export function Beranda({ unlock }: { unlock: () => void }) {
                   ? firstPin === null
                     ? "Lanjutkan"
                     : "Simpan PIN"
-                  : "Buka RuangPOS"}
+                  : "Buka kasir"}
             </button>
             {creating && firstPin !== null && (
               <button
@@ -267,6 +255,8 @@ export function Beranda({ unlock }: { unlock: () => void }) {
               try {
                 // Data tablet tidak bisa dipulihkan dari server, jadi cadangan wajib berhasil dulu.
                 if (!await exportBackup()) return;
+                // Unduhan biasa tidak melaporkan gagal, jadi pengguna yang memastikan berkasnya ada.
+                if (!confirm(`Cek dulu: berkas cadangan ruangpos-${day()}.json yang baru sudah ada (biasanya di folder Unduhan)?\n\nOK = hapus semua data.\nBatal = data tidak dihapus.`)) return;
                 await resetAllData();
                 setForgot(false);
                 setPin("");

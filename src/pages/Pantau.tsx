@@ -40,7 +40,8 @@ export function Pantau() {
   const stale = data && (!data.lastSync || Date.now() - Date.parse(data.lastSync) > 10 * 60_000);
   return (
     <main className="pantau">
-      <Title eyebrow="PANTAU DARI HP" title="Penjualan kafe">
+      <div className="pantau-brand"><img src="/monogram.png" alt="" /> Selasar Talang</div>
+      <Title title="Penjualan kafe">
         <div className="actions">
           {/* Selama halaman ini terbuka di tablet, kiriman berhenti; jalan pulang harus selalu ada. */}
           <Link to="/">Kembali ke kasir</Link>

@@ -44,9 +44,9 @@ function GuardedApp() {
     if (hasPin) return;
     setCart([]); setDiscount(0); setCustomerName(""); setTableNumber("");
   }, [hasPin, setCart, setDiscount, setCustomerName, setTableNumber]);
-  // Diskon pesanan yang dikosongkan tidak boleh ikut ke pelanggan berikutnya.
+  // Diskon, nama, dan meja pesanan yang dikosongkan tidak boleh ikut ke pelanggan berikutnya.
   const emptyCart = !draft.cart[0].length;
-  useEffect(() => { if (emptyCart) setDiscount(0); }, [emptyCart, setDiscount]);
+  useEffect(() => { if (emptyCart) { setDiscount(0); setCustomerName(""); setTableNumber(""); } }, [emptyCart, setDiscount, setCustomerName, setTableNumber]);
   useEffect(() => { if (unlocked && hasPin) void storageInfo(true); }, [unlocked, hasPin]);
   const navigate = useNavigate();
   const location = useLocation();
@@ -57,7 +57,7 @@ function GuardedApp() {
   return (
     <div className="app">
       <div className="shell">
-        <Topbar name={settings.name} lock={lock} />
+        <Topbar lock={lock} />
         <main>
           <Routes>
             <Route path="/" element={<Dashboard />} />
@@ -70,7 +70,7 @@ function GuardedApp() {
         </main>
         <footer className="app-footer">
           <span>© 2026 RuangPOS</span>
-          <span>Dibuat untuk usaha kecil, dengan sepenuh hati.</span>
+          <span>Melangkah. Singgah. Kembali.</span>
           {!syncConfig() && <span>Data Anda tetap di perangkat ini.</span>}
         </footer>
       </div>

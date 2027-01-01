@@ -13,10 +13,10 @@ import {
 import { createPin, verifyPin, cooldownSeconds, nextPinAttempt, emptyAttempts } from "./pin";
 import { summarizeShift, wholeRupiah, type Shift } from "./shifts";
 export const defaults: Settings = {
-  name: "Ruang Kopi",
-  address: "Jl. Melati No. 12, Bandung",
+  name: "Selasar Talang",
+  address: "Kandri, Gunungpati, Semarang",
   phone: "",
-  footer: "Terima kasih, sampai jumpa kembali!",
+  footer: "Melangkah. Singgah. Kembali.",
   taxEnabled: false,
   bankAccounts: [],
   receiptPaper: "58",
